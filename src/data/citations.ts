@@ -5,8 +5,8 @@ export interface AcademicReference {
   publication: string;
   year: string;
   note?: string;
-  url: string;
-  sourceLabel: string;
+  url?: string;
+  sourceLabel?: string;
 }
 
 export interface ArchivalQuote {
@@ -26,8 +26,8 @@ export const ACADEMIC_REFERENCES: Record<string, AcademicReference> = {
     publication: "Oriental Institute, Baroda (orig. completed 1761)",
     year: "1761 / 1965",
     note: "Primary Persian chronicle documenting Gujarat Sultanate administration, Patan, Ahmedabad, and the Ja'fari Sunni Bohra transition.",
-    url: "https://en.wikipedia.org/wiki/Mirat-i-Ahmadi",
-    sourceLabel: "Historical Record",
+    url: "https://archive.org/details/in.ernet.dli.2015.361303",
+    sourceLabel: "Internet Archive",
   },
   "bombay-gazetteer-1899": {
     id: "bombay-gazetteer-1899",
@@ -36,7 +36,7 @@ export const ACADEMIC_REFERENCES: Record<string, AcademicReference> = {
     publication: "Government Central Press, Bombay",
     year: "1899",
     note: "Detailed colonial-era ethnographic census of Sunni Vohras across Bharuch, Surat, Charotar (Kaira), Patan, Kadi, and Kathiawar.",
-    url: "https://archive.org/details/gazetteerofbomba0902bomb",
+    url: "https://archive.org/details/in.ernet.dli.2015.113335",
     sourceLabel: "Internet Archive",
   },
   "misra-1964": {
@@ -46,7 +46,7 @@ export const ACADEMIC_REFERENCES: Record<string, AcademicReference> = {
     publication: "Asia Publishing House, Bombay & M. S. University of Baroda",
     year: "1964",
     note: "Foundational sociological and historical study differentiating Sunni Bohras (Patani, Charotar, Bharuchi, Surti, Kadiwal) from Ismaili Bohras, Memons, and Khojas.",
-    url: "https://archive.org/details/muslimcommunitie0000misr",
+    url: "https://archive.org/details/in.ernet.dli.2015.118788",
     sourceLabel: "Internet Archive",
   },
   "das-gupta-1979": {
@@ -56,8 +56,8 @@ export const ACADEMIC_REFERENCES: Record<string, AcademicReference> = {
     publication: "Franz Steiner Verlag, Wiesbaden / Oxford University Press",
     year: "1979",
     note: "Definitive maritime history of Mughal Surat (Bab-ul-Makkah) and the fleet of Sunni Bohra shipping magnate Mulla Abdul Ghafur.",
-    url: "https://en.wikipedia.org/wiki/Mulla_Abdul_Ghafur",
-    sourceLabel: "Academic Reference",
+    url: "https://www.researchgate.net/publication/270360956_Indian_Merchants_and_the_Decline_of_Surat_c_1700-1750",
+    sourceLabel: "ResearchGate",
   },
   "periplus": {
     id: "periplus",
@@ -67,7 +67,7 @@ export const ACADEMIC_REFERENCES: Record<string, AcademicReference> = {
     year: "c. 50 CE / 1989",
     note: "First-century Greco-Roman maritime guide documenting the port of Barygaza (Bharuch) and Gujarati overseas commerce.",
     url: "https://en.wikipedia.org/wiki/Periplus_of_the_Erythraean_Sea",
-    sourceLabel: "Reference",
+    sourceLabel: "Wikipedia",
   },
   "kathrada-memoirs": {
     id: "kathrada-memoirs",
@@ -77,17 +77,17 @@ export const ACADEMIC_REFERENCES: Record<string, AcademicReference> = {
     year: "2004",
     note: "Autobiography chronicling Surti Sunni Bohra family life in the Transvaal and South Africa's anti-apartheid liberation struggle.",
     url: "https://en.wikipedia.org/wiki/Ahmed_Kathrada",
-    sourceLabel: "Reference",
+    sourceLabel: "Wikipedia",
   },
   "vahed-indian-ocean": {
     id: "vahed-indian-ocean",
     author: "Goolam Vahed & Surendra Bhana",
     title: "Crossing Space and Time in the Indian Ocean: Early Indian Traders in Natal",
-    publication: "Unisa Press / South African Historical Journal",
-    year: "2011",
-    note: "Scholarly account of Surti and Bharuchi 'passenger merchant' migrations to Southern Africa, Mauritius, and Réunion.",
-    url: "https://en.wikipedia.org/wiki/Sunni_Bohra",
-    sourceLabel: "Reference",
+    publication: "Unisa Press, Pretoria",
+    year: "2015",
+    note: "Scholarly biographical study of Surti and Bharuchi 'passenger merchant' migrations to Southern Africa, Mauritius, and Réunion.",
+    url: "https://www.researchgate.net/publication/270051245_Crossing_Space_and_Time_in_the_Indian_Ocean_Early_Indian_Traders_in_Natal_--_A_Biographical_Study",
+    sourceLabel: "ResearchGate",
   },
 };
 
@@ -97,9 +97,9 @@ export const ARCHIVAL_QUOTES: Record<string, ArchivalQuote> = {
     excerpt:
       "The Sunni Bohoras are found in large numbers in Broach, Surat, Kaira, Ahmedabad, and the Baroda territory... They are a hardworking, thrifty, and enterprising class, retaining in their villages the speech, husbandry, and commercial habits of Gujarat while adhering strictly to the Hanafi Sunni faith.",
     attribution: "Khan Bahadur Fazlullah Lutfullah Faridi",
-    workTitle: "Gazetteer of the Bombay Presidency, Vol. IX",
+    workTitle: "Gazetteer of the Bombay Presidency, Vol. IX, Part II",
     year: "1899",
-    sourceUrl: "https://archive.org/details/gazetteerofbomba0902bomb",
+    sourceUrl: "https://archive.org/details/in.ernet.dli.2015.113335",
   },
   "misra-jaafari": {
     id: "misra-jaafari",
@@ -108,7 +108,7 @@ export const ARCHIVAL_QUOTES: Record<string, ArchivalQuote> = {
     attribution: "Satish C. Misra",
     workTitle: "Muslim Communities in Gujarat",
     year: "1964",
-    sourceUrl: "https://archive.org/details/muslimcommunitie0000misr",
+    sourceUrl: "https://archive.org/details/in.ernet.dli.2015.118788",
   },
   "das-gupta-ghafur": {
     id: "das-gupta-ghafur",
@@ -117,7 +117,8 @@ export const ARCHIVAL_QUOTES: Record<string, ArchivalQuote> = {
     attribution: "Ashin Das Gupta",
     workTitle: "Indian Merchants and the Decline of Surat, c. 1700–1750",
     year: "1979",
-    sourceUrl: "https://en.wikipedia.org/wiki/Mulla_Abdul_Ghafur",
+    sourceUrl:
+      "https://www.researchgate.net/publication/270360956_Indian_Merchants_and_the_Decline_of_Surat_c_1700-1750",
   },
   "mirat-sultanate": {
     id: "mirat-sultanate",
@@ -126,7 +127,7 @@ export const ARCHIVAL_QUOTES: Record<string, ArchivalQuote> = {
     attribution: "Ali Muhammad Khan",
     workTitle: "Mirat-i-Ahmadi",
     year: "1761",
-    sourceUrl: "https://en.wikipedia.org/wiki/Mirat-i-Ahmadi",
+    sourceUrl: "https://archive.org/details/in.ernet.dli.2015.361303",
   },
   "kathrada-heritage": {
     id: "kathrada-heritage",
@@ -142,9 +143,9 @@ export const ARCHIVAL_QUOTES: Record<string, ArchivalQuote> = {
     excerpt:
       "The name Vohra or Bohra springs directly from the Gujarati verb vohorvu—to trade—an enduring reminder that before borders divided the Indian Ocean, commerce and trust were the shared language of Gujarat's coastal towns.",
     attribution: "Gazetteer of the Bombay Presidency",
-    workTitle: "Gujarat Population: Musalmans and Parsis, Vol. IX",
+    workTitle: "Gujarat Population: Musalmans and Parsis, Vol. IX, Part II",
     year: "1899",
-    sourceUrl: "https://archive.org/details/gazetteerofbomba0902bomb",
+    sourceUrl: "https://archive.org/details/in.ernet.dli.2015.113335",
   },
 };
 

@@ -228,7 +228,7 @@ export default function NotablePage() {
                     monogram={fig.monogram}
                     subtitle={fig.roleTitle}
                     aspectClass="aspect-[16/9]"
-                    objectPosition={fig.photoPosition ?? "object-top"}
+                    objectPosition="object-top"
                   />
 
                   <div className="p-6">

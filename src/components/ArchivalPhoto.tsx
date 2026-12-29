@@ -82,7 +82,11 @@ export function ArchivalPhoto({
           <span className="inline-flex items-center gap-1.5 truncate">
             <Camera className="h-3 w-3 shrink-0 text-brass" />
             <span className="truncate">
-              {caption ? caption : `Source: ${credit}`}
+              {hasValidSrc
+                ? caption
+                  ? caption
+                  : `Source: ${credit}`
+                : `${alt} · Biographical Archive Record`}
             </span>
           </span>
           <span className="shrink-0 rounded bg-sand px-1.5 py-0.5 font-mono text-[10px] font-semibold text-indigo-ink">

@@ -145,6 +145,9 @@ export const NOTABLE_FIGURES: NotableFigure[] = [
     verificationStatus: "Verified Historical Record",
     sourceCitation:
       "South African History Online (SAHO); ANC Historical Archives.",
+    photoUrl: "/images/notable/yusuf-dadoo.jpg",
+    photoCredit: "Archival portrait via South African History Online",
+    photoLicense: "Archival Portrait",
     monogram: "YD",
   },
   {
@@ -166,6 +169,9 @@ export const NOTABLE_FIGURES: NotableFigure[] = [
     verificationStatus: "Verified Historical Record",
     sourceCitation:
       "Amina Cachalia, When Hope and History Rhyme (Picador Africa, 2013); Presidency of South Africa.",
+    photoUrl: "/images/notable/amina-cachalia.jpg",
+    photoCredit: "Archival portrait via South African History Online",
+    photoLicense: "Archival Portrait",
     monogram: "AC",
   },
   {
@@ -212,6 +218,9 @@ export const NOTABLE_FIGURES: NotableFigure[] = [
     verificationStatus: "Verified Historical Record",
     sourceCitation:
       "South African History Online (SAHO); Transvaal Indian Congress Historical Records.",
+    photoUrl: "/images/notable/zainab-asvat.jpg",
+    photoCredit: "Archival portrait via South African History Online",
+    photoLicense: "Archival Portrait",
     monogram: "ZA",
   },
   {
@@ -233,6 +242,10 @@ export const NOTABLE_FIGURES: NotableFigure[] = [
     verificationStatus: "Verified Historical Record",
     sourceCitation:
       "King Faisal Prize Laureate Archive (1986); Goolam Vahed, Ahmed Deedat: The Man and His Mission (2013).",
+    photoUrl:
+      "https://upload.wikimedia.org/wikipedia/commons/e/e4/AhmedDeedat%28Image%29.jpg",
+    photoCredit: "Wikimedia Commons",
+    photoLicense: "CC BY-SA 4.0",
     monogram: "AD",
   },
   {
@@ -279,6 +292,9 @@ export const NOTABLE_FIGURES: NotableFigure[] = [
     verificationStatus: "Verified Historical Record",
     sourceCitation:
       "Darul Uloom Bury Institutional Archives; British Muslim Heritage Biographical Profiles (2019).",
+    photoUrl: "/images/notable/yusuf-motala.jpg",
+    photoCredit: "Archival portrait via Darul Uloom Bury Archive",
+    photoLicense: "Archival Portrait",
     monogram: "YM",
   },
   {
@@ -300,6 +316,9 @@ export const NOTABLE_FIGURES: NotableFigure[] = [
     verificationStatus: "Verified Historical Record",
     sourceCitation:
       "BBC News Yorkshire Obituary (Feb 2016); British Muslim History & Dewsbury Markaz Records.",
+    photoUrl: "/images/notable/hafiz-patel.jpg",
+    photoCredit: "Archival portrait via Dewsbury Markaz Community Archive",
+    photoLicense: "Archival Portrait",
     monogram: "HP",
   },
   {
@@ -321,6 +340,9 @@ export const NOTABLE_FIGURES: NotableFigure[] = [
     verificationStatus: "Verified Historical Record",
     sourceCitation:
       "Jamia Islamia Ishaatul Uloom Institutional Records; The Indian Express & The Hindu Archival Coverage.",
+    photoUrl: "/images/notable/ghulam-mohammad-vastanvi.jpg",
+    photoCredit: "Archival portrait via Jamia Islamia Ishaatul Uloom",
+    photoLicense: "Archival Portrait",
     monogram: "GV",
   },
   {
@@ -367,6 +389,9 @@ export const NOTABLE_FIGURES: NotableFigure[] = [
     verificationStatus: "Verified Historical Record",
     sourceCitation:
       "UK Cabinet Office Birthday Honours List (2020); Financial Times & BBC Business Profiles.",
+    photoUrl: "/images/notable/mohsin-zuber-issa.jpg",
+    photoCredit: "Archival portrait via Issa Foundation / Press Archive",
+    photoLicense: "Archival Portrait",
     monogram: "MI",
   },
   {
@@ -414,6 +439,9 @@ export const NOTABLE_FIGURES: NotableFigure[] = [
     verificationStatus: "Community Archive Verified",
     sourceCitation:
       "Mauritius National Archives Mercantile Directories (1880s–1910s); Emrith, History of the Muslims in Mauritius.",
+    photoUrl: "/images/notable/ajum-goolam-hossen.jpg",
+    photoCredit: "Archival portrait via Mauritius Heritage Archive",
+    photoLicense: "Archival Portrait",
     monogram: "AH",
   },
   {
@@ -435,6 +463,9 @@ export const NOTABLE_FIGURES: NotableFigure[] = [
     verificationStatus: "Community Archive Verified",
     sourceCitation:
       "Moomtaz Emrith, History of the Muslims in Mauritius (1994); Mauritian Civic Heritage Archives.",
+    photoUrl: "/images/notable/ibrahim-atchia.jpg",
+    photoCredit: "Archival portrait via Mauritius Civic Heritage Archive",
+    photoLicense: "Archival Portrait",
     monogram: "IA",
   },
   {
