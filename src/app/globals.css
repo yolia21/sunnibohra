@@ -1,26 +1,165 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg-parchment: #F7F3EB;
+  --bg-alabaster: #FDFBF7;
+  --bg-sand: #EFE8D8;
+  --accent-indigo: #1B2A4A;
+  --accent-indigo-light: #2B416E;
+  --accent-brass: #B8860B;
+  --accent-brass-bright: #C59B27;
+  --accent-terracotta: #9E4733;
+  --text-charcoal: #231F20;
+  --text-muted: #5A524C;
+  --border-archival: #DDD3C0;
+  --border-archival-strong: #C5B69C;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-parchment: var(--bg-parchment);
+  --color-alabaster: var(--bg-alabaster);
+  --color-sand: var(--bg-sand);
+  --color-indigo-ink: var(--accent-indigo);
+  --color-indigo-light: var(--accent-indigo-light);
+  --color-brass: var(--accent-brass);
+  --color-brass-bright: var(--accent-brass-bright);
+  --color-terracotta: var(--accent-terracotta);
+  --color-charcoal: var(--text-charcoal);
+  --color-muted: var(--text-muted);
+  --color-archival-border: var(--border-archival);
+  --color-archival-border-strong: var(--border-archival-strong);
+
+  --font-serif: var(--font-cormorant), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-jakarta), var(--font-gujarati), var(--font-myanmar), var(--font-urdu), system-ui, -apple-system, sans-serif;
+  --font-urdu: var(--font-urdu), "Noto Nastaliq Urdu", serif;
+  --font-gujarati: var(--font-gujarati), "Noto Sans Gujarati", sans-serif;
+  --font-myanmar: var(--font-myanmar), "Noto Sans Myanmar", sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background-color: var(--bg-parchment);
+  color: var(--text-charcoal);
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg-parchment);
+  color: var(--text-charcoal);
+  font-family: var(--font-jakarta), var(--font-gujarati), var(--font-myanmar), var(--font-urdu), system-ui, sans-serif;
+  top: 0 !important;
+  position: static !important;
+  overflow-x: hidden;
+}
+
+/* Multi-script typography adjustments */
+html.lang-ur body,
+html[dir="rtl"] body {
+  font-family: var(--font-urdu), var(--font-jakarta), serif;
+  line-height: 2.1;
+}
+
+html.lang-ur h1,
+html.lang-ur h2,
+html.lang-ur h3,
+html.lang-ur h4 {
+  font-family: var(--font-urdu), var(--font-cormorant), serif;
+  line-height: 1.85;
+  letter-spacing: 0 !important;
+}
+
+html.lang-ur p,
+html.lang-ur li,
+html.lang-ur span,
+html.lang-ur button,
+html.lang-ur a {
+  line-height: 1.95;
+}
+
+html.lang-gu body {
+  font-family: var(--font-gujarati), var(--font-jakarta), sans-serif;
+  line-height: 1.75;
+}
+
+html.lang-my body {
+  font-family: var(--font-myanmar), var(--font-jakarta), sans-serif;
+  line-height: 1.85;
+}
+
+/* Hide Google Translate default banner, iframe, and tooltips cleanly */
+.goog-te-banner-frame,
+iframe.goog-te-banner-frame,
+.goog-te-banner-frame.skiptranslate,
+body > .skiptranslate,
+#goog-gt-tt,
+.goog-te-balloon-frame,
+.goog-tooltip,
+.goog-tooltip:hover,
+.VIpgJd-ZVi9od-ORHb-OEVmcd,
+.VIpgJd-ZVi9od-aZ2wEe-wOHMyf,
+.VIpgJd-ZVi9od-l4eHX-hSRGPd {
+  display: none !important;
+  visibility: hidden !important;
+  height: 0 !important;
+  width: 0 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.goog-text-highlight {
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Subtle Gujarati Haveli lattice pattern for museum headers */
+.haveli-lattice {
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(184, 134, 11, 0.14) 1px, transparent 0),
+    radial-gradient(circle at 13px 13px, rgba(27, 42, 74, 0.08) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+/* Subtle paper grain overlay */
+.archival-card {
+  background-color: var(--bg-alabaster);
+  border: 1px solid var(--border-archival);
+  box-shadow: 0 2px 12px rgba(27, 42, 74, 0.04);
+}
+
+.archival-card:hover {
+  border-color: var(--border-archival-strong);
+  box-shadow: 0 8px 28px rgba(27, 42, 74, 0.08);
+}
+
+/* Gujarati jharokha arch top accent */
+.jharokha-divider {
+  position: relative;
+}
+.jharokha-divider::before {
+  content: "";
+  display: block;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(184, 134, 11, 0.45) 20%,
+    rgba(27, 42, 74, 0.65) 50%,
+    rgba(184, 134, 11, 0.45) 80%,
+    transparent 100%
+  );
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-parchment);
+}
+::-webkit-scrollbar-thumb {
+  background: #C5B69C;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #9E8B6E;
 }

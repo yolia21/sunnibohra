@@ -1,0 +1,725 @@
+"use client";
+
+import React, { Suspense, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import {
+  Archive,
+  ArrowRight,
+  CheckCircle2,
+  MapPin,
+  Search,
+  Upload,
+  X,
+  ZoomIn,
+  ZoomOut,
+} from "lucide-react";
+import {
+  ARTIFACT_CATEGORIES,
+  ArtifactCategory,
+  HeritageArtifact,
+  SEED_ARTIFACTS,
+} from "@/data/artifacts";
+import { SUNNI_BOHRA_BRANCHES } from "@/data/branches";
+import { ArchivalPlate } from "@/components/ArchivalPlate";
+
+const COMMUNITY_STORAGE_KEY = "bohra_portal_community_artifacts_v1";
+
+function ArchiveContent() {
+  const searchParams = useSearchParams();
+  const [artifacts, setArtifacts] = useState<HeritageArtifact[]>(SEED_ARTIFACTS);
+  const [categoryFilter, setCategoryFilter] = useState<
+    "All" | ArtifactCategory
+  >("All");
+  const [branchFilter, setBranchFilter] = useState<string>("All");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedArtifact, setSelectedArtifact] =
+    useState<HeritageArtifact | null>(null);
+  const [zoomed, setZoomed] = useState(false);
+
+  // Contribute Modal State
+  const [contributeOpen, setContributeOpen] = useState(false);
+  const [submitSuccess, setSubmitSuccess] = useState(false);
+  const [formTitle, setFormTitle] = useState("");
+  const [formCategory, setFormCategory] = useState<ArtifactCategory>(
+    "Historic Photographs"
+  );
+  const [formYear, setFormYear] = useState("");
+  const [formVillage, setFormVillage] = useState("");
+  const [formCountry, setFormCountry] = useState("");
+  const [formBranch, setFormBranch] = useState(SUNNI_BOHRA_BRANCHES[0].name);
+  const [formSubmitter, setFormSubmitter] = useState("");
+  const [formDescription, setFormDescription] = useState("");
+  const [formImagePreview, setFormImagePreview] = useState<string | undefined>(
+    undefined
+  );
+
+  // Load any previously community-submitted artifacts from localStorage
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(COMMUNITY_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved) as HeritageArtifact[];
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setArtifacts([...parsed, ...SEED_ARTIFACTS]);
+        }
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
+  // Sync URL query params (?item= or ?contribute=1)
+  useEffect(() => {
+    const itemParam = searchParams.get("item");
+    if (itemParam) {
+      const found = artifacts.find((a) => a.id === itemParam);
+      if (found) setSelectedArtifact(found);
+    }
+    if (searchParams.get("contribute") === "1") {
+      setContributeOpen(true);
+    }
+  }, [searchParams, artifacts]);
+
+  const filteredArtifacts = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return artifacts.filter((a) => {
+      if (categoryFilter !== "All" && a.category !== categoryFilter) {
+        return false;
+      }
+      if (branchFilter !== "All" && a.branch !== branchFilter) {
+        return false;
+      }
+      if (!q) return true;
+      return (
+        a.title.toLowerCase().includes(q) ||
+        a.provenanceVillage.toLowerCase().includes(q) ||
+        a.currentRegion.toLowerCase().includes(q) ||
+        a.shortDescription.toLowerCase().includes(q) ||
+        a.dateDisplay.toLowerCase().includes(q) ||
+        a.accessionNumber.toLowerCase().includes(q)
+      );
+    });
+  }, [artifacts, categoryFilter, branchFilter, searchQuery]);
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setFormImagePreview(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleContributeSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formTitle.trim() || !formDescription.trim()) return;
+
+    const parsedYear = parseInt(formYear, 10) || 1950;
+    const newArtifact: HeritageArtifact = {
+      id: `comm-${Date.now()}`,
+      accessionNumber: `SBH-COMM-${Math.floor(100 + Math.random() * 900)}`,
+      title: formTitle.trim(),
+      category: formCategory,
+      dateDisplay: formYear.trim() || "Mid-20th Century",
+      yearSort: parsedYear,
+      provenanceVillage: formVillage.trim() || "Gujarat Heartland",
+      currentRegion: formCountry.trim() || "Global Diaspora",
+      branch: formBranch,
+      material: formImagePreview
+        ? "Digitized Community Family Photograph / Scan"
+        : "Community Oral / Written Submission",
+      dimensionsOrFormat: "Community Contributed Digital Record",
+      shortDescription: formDescription.trim().slice(0, 180),
+      historicalContext: formDescription.trim(),
+      relatedTimelineEraId: "modern-global",
+      plateMotif:
+        formCategory === "Oral Histories"
+          ? "audio"
+          : formCategory === "Trade Ledgers (Chopdas)"
+            ? "ledger"
+            : formCategory === "Architecture & Masjids"
+              ? "arch"
+              : "portrait",
+      plateAccent: "#B8860B",
+      communitySubmitted: true,
+      submittedBy: formSubmitter.trim() || "Community Contributor",
+      imageDataUrl: formImagePreview,
+    };
+
+    setArtifacts((prev) => {
+      const updated = [newArtifact, ...prev];
+      const communityOnly = updated.filter((item) => item.communitySubmitted);
+      try {
+        window.localStorage.setItem(
+          COMMUNITY_STORAGE_KEY,
+          JSON.stringify(communityOnly)
+        );
+      } catch {
+        // Ignore quota errors
+      }
+      return updated;
+    });
+
+    setSubmitSuccess(true);
+    setFormTitle("");
+    setFormYear("");
+    setFormVillage("");
+    setFormCountry("");
+    setFormSubmitter("");
+    setFormDescription("");
+    setFormImagePreview(undefined);
+
+    setTimeout(() => {
+      setSubmitSuccess(false);
+      setContributeOpen(false);
+      setZoomed(false);
+      setSelectedArtifact(newArtifact);
+    }, 900);
+  };
+
+  return (
+    <div className="pb-16">
+      {/* Header */}
+      <section className="haveli-lattice border-b border-archival-border bg-sand/50 py-14">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+            <div>
+              <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest text-brass uppercase">
+                <Archive className="h-4 w-4" />
+                <span>Curated Museum Collection</span>
+              </div>
+              <h1 className="mt-2 font-serif text-4xl font-bold text-indigo-ink sm:text-5xl">
+                The Digital Heritage Archive
+              </h1>
+              <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted">
+                Browse historic photographs, Gujarati–Urdu nikahnamas, red-cloth
+                chopda trade ledgers, historic masjids, textiles, and recorded
+                oral histories—or preserve your own family artifacts.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setContributeOpen(true)}
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-indigo-ink px-6 py-3 text-sm font-semibold text-alabaster shadow-md transition hover:bg-terracotta"
+            >
+              <Upload className="h-4 w-4" />
+              <span>Contribute to the Archive</span>
+            </button>
+          </div>
+
+          {/* Filters & Search */}
+          <div className="mt-8 space-y-4">
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => setCategoryFilter("All")}
+                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                  categoryFilter === "All"
+                    ? "bg-indigo-ink text-alabaster"
+                    : "border border-archival-border-strong bg-alabaster text-charcoal hover:border-brass"
+                }`}
+              >
+                All Categories ({artifacts.length})
+              </button>
+              {ARTIFACT_CATEGORIES.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setCategoryFilter(cat)}
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                    categoryFilter === cat
+                      ? "bg-indigo-ink text-alabaster"
+                      : "border border-archival-border-strong bg-alabaster text-charcoal hover:border-brass"
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <div className="relative flex-1">
+                <Search className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search by title, village, year, or accession number..."
+                  className="w-full rounded-full border border-archival-border-strong bg-alabaster py-2 ps-10 pe-4 text-sm text-charcoal placeholder:text-muted/70 focus:border-brass focus:outline-none"
+                />
+              </div>
+
+              <select
+                value={branchFilter}
+                onChange={(e) => setBranchFilter(e.target.value)}
+                aria-label="Filter by branch"
+                className="rounded-full border border-archival-border-strong bg-alabaster px-4 py-2 text-sm text-charcoal focus:border-brass focus:outline-none"
+              >
+                <option value="All">All Branches</option>
+                {SUNNI_BOHRA_BRANCHES.map((b) => (
+                  <option key={b.id} value={b.name}>
+                    {b.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Archive Grid */}
+      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        {filteredArtifacts.length === 0 ? (
+          <div className="archival-card rounded-2xl p-12 text-center text-muted">
+            No archival items matched your filters. Try clearing your search or
+            selecting &ldquo;All Categories&rdquo;.
+          </div>
+        ) : (
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {filteredArtifacts.map((artifact) => (
+              <article
+                key={artifact.id}
+                onClick={() => {
+                  setZoomed(false);
+                  setSelectedArtifact(artifact);
+                }}
+                className="archival-card group flex cursor-pointer flex-col overflow-hidden rounded-2xl transition hover:-translate-y-1"
+              >
+                <div className="relative">
+                  <ArchivalPlate
+                    artifact={artifact}
+                    className="aspect-[16/10]"
+                  />
+                  {artifact.communitySubmitted && (
+                    <span className="absolute start-3 top-3 rounded-full bg-terracotta px-2.5 py-1 text-[10px] font-bold tracking-wide text-alabaster uppercase shadow-xs">
+                      Community Submitted
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex flex-1 flex-col justify-between p-5">
+                  <div>
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="font-semibold text-brass">
+                        {artifact.category}
+                      </span>
+                      <span className="font-mono text-[11px] text-muted">
+                        {artifact.dateDisplay}
+                      </span>
+                    </div>
+                    <h2 className="mt-2 font-serif text-xl font-bold text-indigo-ink group-hover:text-terracotta">
+                      {artifact.title}
+                    </h2>
+                    <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-muted">
+                      {artifact.shortDescription}
+                    </p>
+                  </div>
+
+                  <div className="mt-4 flex items-center justify-between border-t border-archival-border pt-3 text-xs text-muted">
+                    <span className="inline-flex items-center gap-1 truncate">
+                      <MapPin className="h-3.5 w-3.5 shrink-0 text-terracotta" />
+                      <span className="truncate">
+                        {artifact.provenanceVillage}
+                      </span>
+                    </span>
+                    <span className="shrink-0 font-semibold text-indigo-ink">
+                      Inspect →
+                    </span>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* High-Detail Archival Inspection Modal */}
+      {selectedArtifact && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-indigo-ink/65 p-4 backdrop-blur-xs"
+          onClick={() => setSelectedArtifact(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Archival Artifact Inspection"
+        >
+          <div
+            className="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-archival-border-strong bg-alabaster shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-archival-border bg-alabaster/95 px-6 py-4 backdrop-blur-xs">
+              <div className="flex items-center gap-2">
+                <span className="rounded bg-sand px-2 py-0.5 font-mono text-xs font-semibold text-indigo-ink">
+                  {selectedArtifact.accessionNumber}
+                </span>
+                {selectedArtifact.communitySubmitted && (
+                  <span className="rounded-full bg-terracotta px-2.5 py-0.5 text-[10px] font-bold text-alabaster uppercase">
+                    Community Submitted
+                  </span>
+                )}
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setZoomed((z) => !z)}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-archival-border-strong bg-parchment px-3 py-1 text-xs font-semibold text-indigo-ink hover:border-brass"
+                >
+                  {zoomed ? (
+                    <>
+                      <ZoomOut className="h-3.5 w-3.5" />
+                      <span>Reset Zoom</span>
+                    </>
+                  ) : (
+                    <>
+                      <ZoomIn className="h-3.5 w-3.5" />
+                      <span>Zoom Plate</span>
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedArtifact(null)}
+                  className="rounded-lg p-1.5 text-muted hover:bg-sand hover:text-indigo-ink"
+                  aria-label="Close inspection modal"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+            </div>
+
+            <div className="grid gap-6 p-6 md:grid-cols-12">
+              {/* Zoomable Plate */}
+              <div className="overflow-hidden rounded-xl border border-archival-border bg-parchment md:col-span-6">
+                <div
+                  className={`transition-transform duration-300 ${
+                    zoomed ? "scale-135 cursor-zoom-out" : "cursor-zoom-in"
+                  }`}
+                  onClick={() => setZoomed((z) => !z)}
+                >
+                  <ArchivalPlate
+                    artifact={selectedArtifact}
+                    className="aspect-[4/3]"
+                  />
+                </div>
+              </div>
+
+              {/* Provenance Metadata */}
+              <div className="flex flex-col justify-between md:col-span-6">
+                <div>
+                  <span className="text-xs font-semibold tracking-wider text-brass uppercase">
+                    {selectedArtifact.category}
+                  </span>
+                  <h2 className="mt-1 font-serif text-2xl font-bold text-indigo-ink sm:text-3xl">
+                    {selectedArtifact.title}
+                  </h2>
+
+                  <dl className="mt-5 grid grid-cols-2 gap-3 rounded-xl border border-archival-border bg-parchment p-4 text-xs">
+                    <div>
+                      <dt className="font-semibold text-muted">Date / Era</dt>
+                      <dd className="mt-0.5 font-semibold text-indigo-ink">
+                        {selectedArtifact.dateDisplay}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="font-semibold text-muted">Branch</dt>
+                      <dd className="mt-0.5 font-semibold text-indigo-ink">
+                        {selectedArtifact.branch}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="font-semibold text-muted">
+                        Provenance / Village
+                      </dt>
+                      <dd className="mt-0.5 text-charcoal">
+                        {selectedArtifact.provenanceVillage}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="font-semibold text-muted">
+                        Current Region
+                      </dt>
+                      <dd className="mt-0.5 text-charcoal">
+                        {selectedArtifact.currentRegion}
+                      </dd>
+                    </div>
+                    <div className="col-span-2">
+                      <dt className="font-semibold text-muted">
+                        Material &amp; Format
+                      </dt>
+                      <dd className="mt-0.5 text-charcoal">
+                        {selectedArtifact.material} ·{" "}
+                        {selectedArtifact.dimensionsOrFormat}
+                      </dd>
+                    </div>
+                    {selectedArtifact.submittedBy && (
+                      <div className="col-span-2">
+                        <dt className="font-semibold text-muted">
+                          Contributed By
+                        </dt>
+                        <dd className="mt-0.5 font-medium text-terracotta">
+                          {selectedArtifact.submittedBy}
+                        </dd>
+                      </div>
+                    )}
+                  </dl>
+
+                  <div className="mt-5">
+                    <h3 className="text-xs font-semibold tracking-wider text-indigo-ink uppercase">
+                      Historical Context
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-charcoal">
+                      {selectedArtifact.historicalContext}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-6 border-t border-archival-border pt-4">
+                  <Link
+                    href={`/history#${selectedArtifact.relatedTimelineEraId}`}
+                    onClick={() => setSelectedArtifact(null)}
+                    className="inline-flex items-center gap-2 text-xs font-semibold text-terracotta hover:underline"
+                  >
+                    <span>Explore related era on the Historical Timeline</span>
+                    <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Contribute to the Archive Modal */}
+      {contributeOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-indigo-ink/65 p-4 backdrop-blur-xs"
+          onClick={() => setContributeOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Contribute to the Digital Heritage Archive"
+        >
+          <div
+            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-archival-border-strong bg-alabaster shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-archival-border bg-indigo-ink px-6 py-4 text-alabaster">
+              <div>
+                <h2 className="font-serif text-2xl font-bold">
+                  Contribute to the Digital Archive
+                </h2>
+                <p className="text-xs text-alabaster/75">
+                  Share family photos, village histories, nikahnamas, or oral
+                  memories.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setContributeOpen(false)}
+                className="rounded-lg p-1.5 text-alabaster/70 hover:bg-alabaster/10 hover:text-alabaster"
+                aria-label="Close contribute modal"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            {submitSuccess ? (
+              <div className="p-12 text-center">
+                <CheckCircle2 className="mx-auto h-12 w-12 text-brass" />
+                <h3 className="mt-3 font-serif text-2xl font-bold text-indigo-ink">
+                  Artifact Added to the Live Archive
+                </h3>
+                <p className="mt-2 text-sm text-muted">
+                  Thank you for preserving Sunni Bohra heritage. Your entry now
+                  appears with a &ldquo;Community Submitted&rdquo; badge.
+                </p>
+              </div>
+            ) : (
+              <form onSubmit={handleContributeSubmit} className="space-y-4 p-6">
+                <div>
+                  <label className="block text-xs font-semibold text-indigo-ink">
+                    Artifact Title *
+                  </label>
+                  <input
+                    required
+                    type="text"
+                    value={formTitle}
+                    onChange={(e) => setFormTitle(e.target.value)}
+                    placeholder="e.g., 1942 Family Wedding Portrait in Kholvad"
+                    className="mt-1 w-full rounded-xl border border-archival-border-strong bg-parchment px-3.5 py-2.5 text-sm text-charcoal focus:border-brass focus:outline-none"
+                  />
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label className="block text-xs font-semibold text-indigo-ink">
+                      Category
+                    </label>
+                    <select
+                      value={formCategory}
+                      onChange={(e) =>
+                        setFormCategory(e.target.value as ArtifactCategory)
+                      }
+                      className="mt-1 w-full rounded-xl border border-archival-border-strong bg-parchment px-3.5 py-2.5 text-sm text-charcoal focus:border-brass focus:outline-none"
+                    >
+                      {ARTIFACT_CATEGORIES.map((cat) => (
+                        <option key={cat} value={cat}>
+                          {cat}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-indigo-ink">
+                      Era / Year *
+                    </label>
+                    <input
+                      required
+                      type="text"
+                      value={formYear}
+                      onChange={(e) => setFormYear(e.target.value)}
+                      placeholder="e.g., 1936 or c. 1950s"
+                      className="mt-1 w-full rounded-xl border border-archival-border-strong bg-parchment px-3.5 py-2.5 text-sm text-charcoal focus:border-brass focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label className="block text-xs font-semibold text-indigo-ink">
+                      Ancestral Village / Town *
+                    </label>
+                    <input
+                      required
+                      type="text"
+                      value={formVillage}
+                      onChange={(e) => setFormVillage(e.target.value)}
+                      placeholder="e.g., Tankaria, Kathor, Petlad"
+                      className="mt-1 w-full rounded-xl border border-archival-border-strong bg-parchment px-3.5 py-2.5 text-sm text-charcoal focus:border-brass focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-indigo-ink">
+                      Current Country / City
+                    </label>
+                    <input
+                      type="text"
+                      value={formCountry}
+                      onChange={(e) => setFormCountry(e.target.value)}
+                      placeholder="e.g., Blackburn, UK or Johannesburg, SA"
+                      className="mt-1 w-full rounded-xl border border-archival-border-strong bg-parchment px-3.5 py-2.5 text-sm text-charcoal focus:border-brass focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label className="block text-xs font-semibold text-indigo-ink">
+                      Regional Branch
+                    </label>
+                    <select
+                      value={formBranch}
+                      onChange={(e) => setFormBranch(e.target.value)}
+                      className="mt-1 w-full rounded-xl border border-archival-border-strong bg-parchment px-3.5 py-2.5 text-sm text-charcoal focus:border-brass focus:outline-none"
+                    >
+                      {SUNNI_BOHRA_BRANCHES.map((b) => (
+                        <option key={b.id} value={b.name}>
+                          {b.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-indigo-ink">
+                      Your Name / Family Credit
+                    </label>
+                    <input
+                      type="text"
+                      value={formSubmitter}
+                      onChange={(e) => setFormSubmitter(e.target.value)}
+                      placeholder="e.g., Patel Family Archive"
+                      className="mt-1 w-full rounded-xl border border-archival-border-strong bg-parchment px-3.5 py-2.5 text-sm text-charcoal focus:border-brass focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-indigo-ink">
+                    Historical Story &amp; Description *
+                  </label>
+                  <textarea
+                    required
+                    rows={4}
+                    value={formDescription}
+                    onChange={(e) => setFormDescription(e.target.value)}
+                    placeholder="Share who is pictured, the historical occasion, or the oral story behind this artifact..."
+                    className="mt-1 w-full rounded-xl border border-archival-border-strong bg-parchment px-3.5 py-2.5 text-sm text-charcoal focus:border-brass focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-indigo-ink">
+                    Upload Photograph / Document Scan (Optional)
+                  </label>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleImageChange}
+                    className="mt-1 block w-full text-xs text-muted file:me-3 file:rounded-full file:border-0 file:bg-indigo-ink file:px-4 file:py-2 file:text-xs file:font-semibold file:text-alabaster hover:file:bg-terracotta"
+                  />
+                  {formImagePreview && (
+                    <div className="mt-3 overflow-hidden rounded-xl border border-archival-border">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={formImagePreview}
+                        alt="Upload preview"
+                        className="max-h-44 w-full object-cover"
+                      />
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex items-center justify-end gap-3 border-t border-archival-border pt-4">
+                  <button
+                    type="button"
+                    onClick={() => setContributeOpen(false)}
+                    className="rounded-full px-4 py-2 text-xs font-semibold text-muted hover:text-indigo-ink"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="inline-flex items-center gap-2 rounded-full bg-brass px-6 py-2.5 text-sm font-semibold text-alabaster transition hover:bg-brass-bright"
+                  >
+                    <Upload className="h-4 w-4" />
+                    <span>Submit to Archive</span>
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function ArchivePage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="mx-auto max-w-7xl px-4 py-20 text-center text-muted">
+          Loading Digital Heritage Archive...
+        </div>
+      }
+    >
+      <ArchiveContent />
+    </Suspense>
+  );
+}
