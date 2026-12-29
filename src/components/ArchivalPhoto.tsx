@@ -86,7 +86,7 @@ export function ArchivalPhoto({
                 ? caption
                   ? caption
                   : `Source: ${credit}`
-                : `${alt} · Biographical Archive Record`}
+                : `${alt} · Archival Heritage Record`}
             </span>
           </span>
           <span className="shrink-0 rounded bg-sand px-1.5 py-0.5 font-mono text-[10px] font-semibold text-indigo-ink">

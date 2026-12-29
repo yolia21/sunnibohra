@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   Award,
   BookOpenCheck,
@@ -16,9 +16,41 @@ import {
   NOTABLE_FIELDS,
   NOTABLE_FIGURES,
   NotableField,
+  NotableFigure,
   STANDARD_REGIONS,
   StandardRegion,
 } from "@/data/notableFigures";
+import type {
+  CommunitySubmission,
+  NotableSubmissionPayload,
+} from "@/lib/submissionsStore";
+
+function submissionToNotable(sub: CommunitySubmission): NotableFigure {
+  const p = sub.payload as NotableSubmissionPayload;
+  const initials = p.name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() ?? "")
+    .join("");
+  return {
+    id: sub.id,
+    name: p.name,
+    lifespan: p.lifespan || "Historical / Modern",
+    field: p.field,
+    regions: p.regions?.length ? p.regions : ["Gujarat / India"],
+    ancestralOrigin: p.ancestralOrigin,
+    branch: p.branch,
+    roleTitle: p.roleTitle,
+    biography: p.biography,
+    keyMilestones: [
+      `Nominated by ${p.submittedBy || "Community Historian"} and verified by Portal Curators.`,
+    ],
+    verificationStatus: "Community Archive Verified",
+    sourceCitation: p.sourceCitation,
+    monogram: initials || "SB",
+  };
+}
 import { ArchivalPhoto } from "@/components/ArchivalPhoto";
 import {
   ArchivalBlockquote,
@@ -27,6 +59,7 @@ import {
 import { ARCHIVAL_QUOTES, getReferencesByIds } from "@/data/citations";
 
 export default function NotablePage() {
+  const [figures, setFigures] = useState<NotableFigure[]>(NOTABLE_FIGURES);
   const [fieldFilter, setFieldFilter] = useState<"All" | NotableField>("All");
   const [regionFilter, setRegionFilter] = useState<"All" | StandardRegion>(
     "All"
@@ -37,19 +70,46 @@ export default function NotablePage() {
   const [suggestSubmitted, setSuggestSubmitted] = useState(false);
   const [nomName, setNomName] = useState("");
   const [nomField, setNomField] = useState<NotableField>(NOTABLE_FIELDS[0]);
+  const [nomRegion, setNomRegion] = useState<StandardRegion>("Gujarat / India");
   const [nomOrigin, setNomOrigin] = useState("");
   const [nomCitations, setNomCitations] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    async function loadApproved() {
+      try {
+        const res = await fetch(
+          "/api/submissions?status=approved&type=notable",
+          { cache: "no-store" }
+        );
+        if (!res.ok) return;
+        const data = (await res.json()) as {
+          submissions?: CommunitySubmission[];
+        };
+        if (active && Array.isArray(data.submissions)) {
+          const approved = data.submissions.map(submissionToNotable);
+          setFigures([...approved, ...NOTABLE_FIGURES]);
+        }
+      } catch {
+        // Keep seeded figures
+      }
+    }
+    loadApproved();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Only show standardized single-region tags that actually have figures (plus clean order)
   const activeRegionOptions = useMemo(() => {
     return STANDARD_REGIONS.filter((reg) =>
-      NOTABLE_FIGURES.some((f) => f.regions.includes(reg))
+      figures.some((f) => f.regions.includes(reg))
     );
-  }, []);
+  }, [figures]);
 
   const filteredFigures = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return NOTABLE_FIGURES.filter((f) => {
+    return figures.filter((f) => {
       if (fieldFilter !== "All" && f.field !== fieldFilter) return false;
       if (regionFilter !== "All" && !f.regions.includes(regionFilter)) {
         return false;
@@ -63,7 +123,7 @@ export default function NotablePage() {
         f.biography.toLowerCase().includes(q)
       );
     });
-  }, [fieldFilter, regionFilter, searchQuery]);
+  }, [figures, fieldFilter, regionFilter, searchQuery]);
 
   const refs = getReferencesByIds([
     "mirat-i-ahmadi",
@@ -357,14 +417,11 @@ export default function NotablePage() {
               <div className="p-10 text-center">
                 <CheckCircle2 className="mx-auto h-11 w-11 text-brass" />
                 <h3 className="mt-3 font-serif text-2xl font-bold text-indigo-ink">
-                  Nomination Sent to Editorial Review
+                  Nomination Received for Curator Review
                 </h3>
                 <p className="mt-2 text-sm text-muted">
-                  Thank you! Your nomination has been forwarded to{" "}
-                  <strong className="text-indigo-ink">
-                    yusufolia21@gmail.com
-                  </strong>{" "}
-                  for historical verification.
+                  Thank you! Your submission has been received and is pending
+                  review by the archive curators.
                 </p>
                 <button
                   type="button"
@@ -381,27 +438,45 @@ export default function NotablePage() {
                   if (suggestSubmitting) return;
                   setSuggestSubmitting(true);
                   try {
+                    await fetch("/api/submissions", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({
+                        type: "notable",
+                        payload: {
+                          name: nomName.trim(),
+                          lifespan: "Historical / Modern",
+                          field: nomField,
+                          regions: [nomRegion],
+                          ancestralOrigin: nomOrigin.trim(),
+                          branch: nomOrigin.trim(),
+                          roleTitle: `${nomField} · Community Nominated`,
+                          biography: nomCitations.trim(),
+                          sourceCitation: nomCitations.trim(),
+                          submittedBy: "Community Historian",
+                        },
+                      }),
+                    });
+
                     const payload = new FormData();
                     payload.append(
                       "_subject",
-                      `[Sunni Bohra Notable Figure Nomination] ${nomName}`
+                      `[Sunni Bohra Notable Figure Pending Review] ${nomName}`
                     );
                     payload.append("_template", "table");
                     payload.append("_captcha", "false");
                     payload.append("Full_Name_Lifespan", nomName);
                     payload.append("Field", nomField);
+                    payload.append("Region", nomRegion);
                     payload.append("Ancestral_Village_Branch", nomOrigin);
                     payload.append("Source_Citations", nomCitations);
-                    await fetch(
-                      "https://formsubmit.co/ajax/yusufolia21@gmail.com",
-                      {
-                        method: "POST",
-                        body: payload,
-                        headers: { Accept: "application/json" },
-                      }
-                    );
+                    fetch("https://formsubmit.co/ajax/yusufolia21@gmail.com", {
+                      method: "POST",
+                      body: payload,
+                      headers: { Accept: "application/json" },
+                    }).catch(() => undefined);
                   } catch {
-                    // Gracefully show confirmation even if offline
+                    // Gracefully show confirmation
                   }
                   setSuggestSubmitting(false);
                   setSuggestSubmitted(true);
@@ -445,28 +520,46 @@ export default function NotablePage() {
                   </div>
                   <div>
                     <label className="block text-xs font-semibold text-indigo-ink">
-                      Ancestral Village / Branch *
+                      Primary Region
                     </label>
-                    <input
-                      required
-                      type="text"
-                      value={nomOrigin}
-                      onChange={(e) => setNomOrigin(e.target.value)}
-                      placeholder="e.g., Kholvad · Surti Sunni Bohra"
+                    <select
+                      value={nomRegion}
+                      onChange={(e) =>
+                        setNomRegion(e.target.value as StandardRegion)
+                      }
                       className="mt-1 w-full rounded-xl border border-archival-border-strong bg-parchment px-3.5 py-2 text-sm focus:border-brass focus:outline-none"
-                    />
+                    >
+                      {STANDARD_REGIONS.map((r) => (
+                        <option key={r} value={r}>
+                          {r}
+                        </option>
+                      ))}
+                    </select>
                   </div>
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-indigo-ink">
-                    Published Source Citation(s) *
+                    Ancestral Village / Branch *
+                  </label>
+                  <input
+                    required
+                    type="text"
+                    value={nomOrigin}
+                    onChange={(e) => setNomOrigin(e.target.value)}
+                    placeholder="e.g., Kholvad · Surti Sunni Bohra"
+                    className="mt-1 w-full rounded-xl border border-archival-border-strong bg-parchment px-3.5 py-2 text-sm focus:border-brass focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-indigo-ink">
+                    Biography &amp; Published Source Citation(s) *
                   </label>
                   <textarea
                     required
                     rows={3}
                     value={nomCitations}
                     onChange={(e) => setNomCitations(e.target.value)}
-                    placeholder="Provide books, archival records, or verified institutional links confirming Sunni Bohra heritage and historical contributions..."
+                    placeholder="Provide biographical summary and published books, archival records, or verified institutional links confirming Sunni Bohra heritage..."
                     className="mt-1 w-full rounded-xl border border-archival-border-strong bg-parchment px-3.5 py-2 text-sm focus:border-brass focus:outline-none"
                   />
                 </div>
@@ -483,7 +576,7 @@ export default function NotablePage() {
                     disabled={suggestSubmitting}
                     className="rounded-full bg-brass px-5 py-2 text-xs font-semibold text-alabaster hover:bg-brass-bright disabled:opacity-60"
                   >
-                    {suggestSubmitting ? "Sending..." : "Submit Nomination"}
+                    {suggestSubmitting ? "Submitting..." : "Submit Nomination"}
                   </button>
                 </div>
               </form>

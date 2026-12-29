@@ -22,8 +22,36 @@ import {
 } from "@/data/artifacts";
 import { SUNNI_BOHRA_BRANCHES } from "@/data/branches";
 import { ArchivalPlate } from "@/components/ArchivalPlate";
+import type {
+  ArchiveSubmissionPayload,
+  CommunitySubmission,
+} from "@/lib/submissionsStore";
 
-const COMMUNITY_STORAGE_KEY = "bohra_portal_community_artifacts_v1";
+function submissionToArtifact(sub: CommunitySubmission): HeritageArtifact {
+  const p = sub.payload as ArchiveSubmissionPayload;
+  const parsedYear = parseInt(p.dateDisplay, 10) || 1950;
+  return {
+    id: sub.id,
+    accessionNumber: `SBH-CV-${sub.id.slice(-4).toUpperCase()}`,
+    title: p.title,
+    category: p.category,
+    dateDisplay: p.dateDisplay,
+    yearSort: parsedYear,
+    provenanceVillage: p.provenanceVillage,
+    currentRegion: p.currentRegion,
+    branch: p.branch,
+    material: p.fileName
+      ? `Community Uploaded File (${p.fileName})`
+      : "Community Verified Archival Submission",
+    dimensionsOrFormat: "Curator-Verified Community Record",
+    shortDescription: p.description.slice(0, 180),
+    historicalContext: p.description,
+    relatedTimelineEraId: "modern-global",
+    communitySubmitted: true,
+    submittedBy: p.submittedBy,
+    imageDataUrl: p.imageDataUrl,
+  };
+}
 
 function ArchiveContent() {
   const searchParams = useSearchParams();
@@ -45,6 +73,7 @@ function ArchiveContent() {
   const [lastMailtoHref, setLastMailtoHref] = useState(
     "mailto:yusufolia21@gmail.com"
   );
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [formTitle, setFormTitle] = useState("");
   const [formCategory, setFormCategory] = useState<ArtifactCategory>(
     "Historic Photographs"
@@ -60,19 +89,31 @@ function ArchiveContent() {
     undefined
   );
 
-  // Load any previously community-submitted artifacts from localStorage
+  // Load curator-approved community submissions from the Moderation Queue API
   useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(COMMUNITY_STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved) as HeritageArtifact[];
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          setArtifacts([...parsed, ...SEED_ARTIFACTS]);
+    let active = true;
+    async function loadApproved() {
+      try {
+        const res = await fetch(
+          "/api/submissions?status=approved&type=archive",
+          { cache: "no-store" }
+        );
+        if (!res.ok) return;
+        const data = (await res.json()) as {
+          submissions?: CommunitySubmission[];
+        };
+        if (active && Array.isArray(data.submissions)) {
+          const approvedArtifacts = data.submissions.map(submissionToArtifact);
+          setArtifacts([...approvedArtifacts, ...SEED_ARTIFACTS]);
         }
+      } catch {
+        // Keep seeded artifacts on network error
       }
-    } catch {
-      // Ignore storage errors
     }
+    loadApproved();
+    return () => {
+      active = false;
+    };
   }, []);
 
   // Sync URL query params (?item= or ?contribute=1)
@@ -134,101 +175,103 @@ function ArchiveContent() {
     if (!formTitle.trim() || !formDescription.trim() || isSubmitting) return;
 
     setIsSubmitting(true);
+    setSubmitError(null);
 
-    const parsedYear = parseInt(formYear, 10) || 1950;
-    const newArtifact: HeritageArtifact = {
-      id: `comm-${Date.now()}`,
-      accessionNumber: `SBH-COMM-${Math.floor(100 + Math.random() * 900)}`,
-      title: formTitle.trim(),
-      category: formCategory,
-      dateDisplay: formYear.trim() || "Mid-20th Century",
-      yearSort: parsedYear,
-      provenanceVillage: formVillage.trim() || "Gujarat Heartland",
-      currentRegion: formCountry.trim() || "Global Diaspora",
-      branch: formBranch,
-      material: formFile
-        ? `Community Uploaded File (${formFile.name})`
-        : "Community Oral / Written Submission",
-      dimensionsOrFormat: "Community Contributed Digital Record",
-      shortDescription: formDescription.trim().slice(0, 180),
-      historicalContext: formDescription.trim(),
-      relatedTimelineEraId: "modern-global",
-      communitySubmitted: true,
-      submittedBy: formSubmitter.trim() || "Community Contributor",
-      imageDataUrl: formImagePreview,
-    };
+    const cleanTitle = formTitle.trim();
+    const cleanDate = formYear.trim() || "Mid-20th Century";
+    const cleanVillage = formVillage.trim() || "Gujarat Heartland";
+    const cleanRegion = formCountry.trim() || "Global Diaspora";
+    const cleanSubmitter = formSubmitter.trim() || "Community Contributor";
+    const cleanDesc = formDescription.trim();
 
     const mailSubject = encodeURIComponent(
-      `[Sunni Bohra Archive Submission] ${newArtifact.title} (${newArtifact.category})`
+      `[Sunni Bohra Archive Submission] ${cleanTitle} (${formCategory})`
     );
     const mailBody = encodeURIComponent(
-      `Title: ${newArtifact.title}\nCategory: ${newArtifact.category}\nEra / Year: ${newArtifact.dateDisplay}\nAncestral Village: ${newArtifact.provenanceVillage}\nCurrent Region: ${newArtifact.currentRegion}\nBranch: ${newArtifact.branch}\nSubmitted By: ${newArtifact.submittedBy}\nAttached File: ${formFile ? formFile.name : "None"}\n\nHistorical Story & Description:\n${newArtifact.historicalContext}`
+      `Title: ${cleanTitle}\nCategory: ${formCategory}\nEra / Year: ${cleanDate}\nAncestral Village: ${cleanVillage}\nCurrent Region: ${cleanRegion}\nBranch: ${formBranch}\nSubmitted By: ${cleanSubmitter}\nAttached File: ${formFile ? formFile.name : "None"}\n\nHistorical Story & Description:\n${cleanDesc}`
     );
     setLastMailtoHref(
       `mailto:yusufolia21@gmail.com?subject=${mailSubject}&body=${mailBody}`
     );
 
-    // Send submission + optional file attachment directly to yusufolia21@gmail.com via FormSubmit
-    let delivered = false;
     try {
-      const payload = new FormData();
-      payload.append(
-        "_subject",
-        `[Sunni Bohra Archive] ${newArtifact.title} (${newArtifact.category})`
-      );
-      payload.append("_template", "table");
-      payload.append("_captcha", "false");
-      payload.append("Title", newArtifact.title);
-      payload.append("Category", newArtifact.category);
-      payload.append("Era_Year", newArtifact.dateDisplay);
-      payload.append("Ancestral_Village", newArtifact.provenanceVillage);
-      payload.append("Current_Region", newArtifact.currentRegion);
-      payload.append("Regional_Branch", newArtifact.branch);
-      payload.append("Submitted_By", newArtifact.submittedBy ?? "Community Contributor");
-      payload.append("Description", newArtifact.historicalContext);
-      if (formFile) {
-        payload.append("attachment", formFile, formFile.name);
-      }
+      // 1. Save to server-side Moderation Queue with status: 'pending'
+      const queueRes = await fetch("/api/submissions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          type: "archive",
+          payload: {
+            title: cleanTitle,
+            category: formCategory,
+            dateDisplay: cleanDate,
+            provenanceVillage: cleanVillage,
+            currentRegion: cleanRegion,
+            branch: formBranch,
+            submittedBy: cleanSubmitter,
+            description: cleanDesc,
+            imageDataUrl: formImagePreview,
+            fileName: formFile?.name,
+          },
+        }),
+      });
 
-      const res = await fetch(
-        "https://formsubmit.co/ajax/yusufolia21@gmail.com",
-        {
-          method: "POST",
-          body: payload,
-          headers: { Accept: "application/json" },
-        }
-      );
-      delivered = res.ok;
-    } catch {
-      delivered = false;
-    }
-
-    setEmailDelivered(delivered);
-
-    setArtifacts((prev) => {
-      const updated = [newArtifact, ...prev];
-      const communityOnly = updated.filter((item) => item.communitySubmitted);
-      try {
-        window.localStorage.setItem(
-          COMMUNITY_STORAGE_KEY,
-          JSON.stringify(communityOnly)
+      if (!queueRes.ok) {
+        const errData = (await queueRes.json().catch(() => ({}))) as {
+          error?: string;
+        };
+        setSubmitError(
+          errData.error ?? "Unable to submit right now. Please try again."
         );
-      } catch {
-        // Ignore quota errors
+        setIsSubmitting(false);
+        return;
       }
-      return updated;
-    });
 
-    setIsSubmitting(false);
-    setSubmitSuccess(true);
-    setFormTitle("");
-    setFormYear("");
-    setFormVillage("");
-    setFormCountry("");
-    setFormSubmitter("");
-    setFormDescription("");
-    setFormFile(null);
-    setFormImagePreview(undefined);
+      // 2. Notify curator email asynchronously (non-blocking so UI confirms immediately)
+      const mailPayload = new FormData();
+      mailPayload.append(
+        "_subject",
+        `[Sunni Bohra Archive Pending Review] ${cleanTitle} (${formCategory})`
+      );
+      mailPayload.append("_template", "table");
+      mailPayload.append("_captcha", "false");
+      mailPayload.append("Title", cleanTitle);
+      mailPayload.append("Category", formCategory);
+      mailPayload.append("Era_Year", cleanDate);
+      mailPayload.append("Ancestral_Village", cleanVillage);
+      mailPayload.append("Current_Region", cleanRegion);
+      mailPayload.append("Regional_Branch", formBranch);
+      mailPayload.append("Submitted_By", cleanSubmitter);
+      mailPayload.append("Description", cleanDesc);
+      if (formFile) {
+        mailPayload.append("attachment", formFile, formFile.name);
+      }
+
+      fetch("https://formsubmit.co/ajax/yusufolia21@gmail.com", {
+        method: "POST",
+        body: mailPayload,
+        headers: { Accept: "application/json" },
+      })
+        .then((r) => {
+          if (r.ok) setEmailDelivered(true);
+        })
+        .catch(() => undefined);
+
+      setEmailDelivered(false);
+      setIsSubmitting(false);
+      setSubmitSuccess(true);
+      setFormTitle("");
+      setFormYear("");
+      setFormVillage("");
+      setFormCountry("");
+      setFormSubmitter("");
+      setFormDescription("");
+      setFormFile(null);
+      setFormImagePreview(undefined);
+    } catch {
+      setSubmitError("Network error while submitting. Please try again.");
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -384,8 +427,8 @@ function ArchiveContent() {
                     className="aspect-[16/10]"
                   />
                   {artifact.communitySubmitted && (
-                    <span className="absolute start-3 top-3 rounded-full bg-terracotta px-2.5 py-1 text-[10px] font-bold tracking-wide text-alabaster uppercase shadow-xs">
-                      Community Submitted
+                    <span className="absolute start-3 top-3 rounded-full bg-brass px-2.5 py-1 text-[10px] font-bold tracking-wide text-alabaster uppercase shadow-xs">
+                      Community Verified
                     </span>
                   )}
                 </div>
@@ -445,8 +488,8 @@ function ArchiveContent() {
                   {selectedArtifact.accessionNumber}
                 </span>
                 {selectedArtifact.communitySubmitted && (
-                  <span className="rounded-full bg-terracotta px-2.5 py-0.5 text-[10px] font-bold text-alabaster uppercase">
-                    Community Submitted
+                  <span className="rounded-full bg-brass px-2.5 py-0.5 text-[10px] font-bold text-alabaster uppercase">
+                    Community Verified
                   </span>
                 )}
               </div>
@@ -618,14 +661,14 @@ function ArchiveContent() {
               <div className="p-10 text-center">
                 <CheckCircle2 className="mx-auto h-12 w-12 text-brass" />
                 <h3 className="mt-3 font-serif text-2xl font-bold text-indigo-ink">
-                  {emailDelivered
-                    ? "Submission Sent to Archive Curators"
-                    : "Added to Local Archive Preview"}
+                  Submission Received for Curator Review
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted">
+                  Thank you! Your submission has been received and is pending
+                  review by the archive curators.
                   {emailDelivered
-                    ? "Your document and details have been forwarded to yusufolia21@gmail.com for editorial review and added to your local archive view with a Community Submitted badge."
-                    : "Your entry has been added to your local archive preview. Click below to open your email client and send it directly to yusufolia21@gmail.com."}
+                    ? " A notification has also been sent to yusufolia21@gmail.com."
+                    : ""}
                 </p>
                 <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
                   <a
@@ -648,6 +691,11 @@ function ArchiveContent() {
               </div>
             ) : (
               <form onSubmit={handleContributeSubmit} className="space-y-4 p-6">
+                {submitError && (
+                  <div className="rounded-xl border border-terracotta/40 bg-terracotta/10 px-4 py-2.5 text-xs font-medium text-terracotta">
+                    {submitError}
+                  </div>
+                )}
                 <div>
                   <label className="block text-xs font-semibold text-indigo-ink">
                     Artifact Title *
@@ -798,11 +846,8 @@ function ArchiveContent() {
                     </div>
                   )}
                   <p className="mt-2 text-[11px] text-muted">
-                    Submissions are routed directly to{" "}
-                    <strong className="text-indigo-ink">
-                      yusufolia21@gmail.com
-                    </strong>{" "}
-                    for archival verification.
+                    Submissions enter our curator moderation queue for archival
+                    verification before appearing publicly.
                   </p>
                 </div>
 
@@ -822,7 +867,7 @@ function ArchiveContent() {
                     <Upload className="h-4 w-4" />
                     <span>
                       {isSubmitting
-                        ? "Sending to yusufolia21@gmail.com..."
+                        ? "Sending for approval..."
                         : "Submit to Archive"}
                     </span>
                   </button>

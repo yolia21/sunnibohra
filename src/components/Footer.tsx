@@ -128,7 +128,15 @@ export function Footer() {
             © 2026 The International Sunni Bohra Heritage Portal. Open Cultural
             Preservation Initiative.
           </p>
-          <p>Built for multi-script accessibility across six continents.</p>
+          <div className="flex items-center gap-4">
+            <span>Built for multi-script accessibility across six continents.</span>
+            <Link
+              href="/admin"
+              className="text-alabaster/55 underline-offset-4 transition hover:text-brass-bright hover:underline"
+            >
+              Curator Login
+            </Link>
+          </div>
         </div>
       </div>
     </footer>
