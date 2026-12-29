@@ -30,10 +30,10 @@ export interface NotableFigure {
   keyMilestones: string[];
   verificationStatus: "Verified Historical Record" | "Community Archive Verified";
   sourceCitation: string;
-  citationNums?: number[];
   photoUrl?: string;
   photoCredit?: string;
   photoLicense?: string;
+  photoPosition?: string;
   monogram: string;
 }
 
@@ -78,7 +78,6 @@ export const NOTABLE_FIGURES: NotableFigure[] = [
     verificationStatus: "Verified Historical Record",
     sourceCitation:
       "Ali Muhammad Khan, Mirat-i-Ahmadi (1761); Satish C. Misra, Muslim Communities in Gujarat (1964).",
-    citationNums: [1, 3],
     monogram: "QW",
   },
   {
@@ -100,7 +99,6 @@ export const NOTABLE_FIGURES: NotableFigure[] = [
     verificationStatus: "Verified Historical Record",
     sourceCitation:
       "Ashin Das Gupta, Indian Merchants and the Decline of Surat, c. 1700–1750 (1979); Dutch VOC & English Factory Records.",
-    citationNums: [4],
     monogram: "AG",
   },
   {
@@ -122,11 +120,10 @@ export const NOTABLE_FIGURES: NotableFigure[] = [
     verificationStatus: "Verified Historical Record",
     sourceCitation:
       "Ahmed Kathrada, Memoirs (Zebra Press, 2004); Nelson Mandela Foundation Archives.",
-    citationNums: [6],
     photoUrl:
       "https://upload.wikimedia.org/wikipedia/commons/a/a8/Kathrada_coons_crop.jpg",
     photoCredit: "Wikimedia Commons",
-    photoLicense: "CC BY-SA",
+    photoLicense: "Public Domain",
     monogram: "AK",
   },
   {
@@ -148,7 +145,6 @@ export const NOTABLE_FIGURES: NotableFigure[] = [
     verificationStatus: "Verified Historical Record",
     sourceCitation:
       "South African History Online (SAHO); ANC Historical Archives.",
-    citationNums: [7],
     monogram: "YD",
   },
   {
@@ -192,9 +188,9 @@ export const NOTABLE_FIGURES: NotableFigure[] = [
     sourceCitation:
       "Imtiaz Cajee, Timol: A Quest for Justice (STE Publishers, 2005); South African High Court Inquest Ruling (2017).",
     photoUrl:
-      "https://upload.wikimedia.org/wikipedia/commons/2/2d/Ahmed_Timol_2.jpg",
+      "https://upload.wikimedia.org/wikipedia/commons/3/3c/Ahmed_Timol.jpg",
     photoCredit: "Wikimedia Commons",
-    photoLicense: "CC BY-SA",
+    photoLicense: "CC BY-SA 4.0",
     monogram: "AT",
   },
   {
@@ -215,7 +211,7 @@ export const NOTABLE_FIGURES: NotableFigure[] = [
     ],
     verificationStatus: "Verified Historical Record",
     sourceCitation:
-      "South African History Online (SAHO); Uma Dhupelia-Mesthrie, Gandhi's Prisoner? & Transvaal Indian Congress Records.",
+      "South African History Online (SAHO); Transvaal Indian Congress Historical Records.",
     monogram: "ZA",
   },
   {
@@ -259,7 +255,7 @@ export const NOTABLE_FIGURES: NotableFigure[] = [
     sourceCitation:
       "The Muslim 500 (Royal Islamic Strategic Studies Centre); Darul Uloom Kantharia Alumni Records.",
     photoUrl:
-      "https://upload.wikimedia.org/wikipedia/commons/2/26/Mufti_Menk_2022_%28cropped%29.jpg",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Ismail_ibn_Musa_Menks_talk_at_Kerala_State_Business_Excellence_Awards_2015.jpg/960px-Ismail_ibn_Musa_Menks_talk_at_Kerala_State_Business_Excellence_Awards_2015.jpg",
     photoCredit: "Wikimedia Commons",
     photoLicense: "CC BY-SA 4.0",
     monogram: "MM",
@@ -348,8 +344,8 @@ export const NOTABLE_FIGURES: NotableFigure[] = [
       "Parliament of India Biographical Portal (Rajya Sabha Archives); The Hindu Archival Obituary (Nov 2020).",
     photoUrl:
       "https://upload.wikimedia.org/wikipedia/commons/c/cf/Shri_Ahmed_Patel.jpg",
-    photoCredit: "Wikimedia Commons / Press Information Bureau",
-    photoLicense: "GODL-India / CC BY",
+    photoCredit: "Press Information Bureau / Wikimedia Commons",
+    photoLicense: "GODL-India",
     monogram: "AP",
   },
   {
@@ -393,9 +389,10 @@ export const NOTABLE_FIGURES: NotableFigure[] = [
     sourceCitation:
       "University College London (UCL) Faculty Profile; The Lancet & UK Honours Gazette (2017).",
     photoUrl:
-      "https://upload.wikimedia.org/wikipedia/commons/5/5b/Professor_Alimuddin_Zumla-1.jpg",
+      "https://upload.wikimedia.org/wikipedia/commons/b/b5/Prof_Alimuddin_Zumla_2.jpg",
     photoCredit: "Wikimedia Commons",
-    photoLicense: "CC BY-SA 4.0",
+    photoLicense: "CC BY-SA 3.0",
+    photoPosition: "object-center",
     monogram: "AZ",
   },
   {
@@ -462,7 +459,7 @@ export const NOTABLE_FIGURES: NotableFigure[] = [
     photoUrl:
       "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Hashim_Amla.jpg/960px-Hashim_Amla.jpg",
     photoCredit: "Wikimedia Commons",
-    photoLicense: "CC BY-SA 2.0",
+    photoLicense: "CC BY-SA 4.0",
     monogram: "HA",
   },
 ];

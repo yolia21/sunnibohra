@@ -19,8 +19,11 @@ import {
 } from "@/data/diaspora";
 import { DiasporaMap } from "@/components/DiasporaMap";
 import { ArchivalPhoto } from "@/components/ArchivalPhoto";
-import { SourcesBibliography } from "@/components/CitationsSection";
-import { getReferencesByIds } from "@/data/citations";
+import {
+  ArchivalBlockquote,
+  SourcesBibliography,
+} from "@/components/CitationsSection";
+import { ARCHIVAL_QUOTES, getReferencesByIds } from "@/data/citations";
 
 function DiasporaContent() {
   const searchParams = useSearchParams();
@@ -270,6 +273,10 @@ function DiasporaContent() {
             </div>
           </aside>
         </div>
+      </section>
+
+      <section className="mx-auto max-w-5xl px-4 pt-4 sm:px-6 lg:px-8">
+        <ArchivalBlockquote quote={ARCHIVAL_QUOTES["kathrada-heritage"]} />
       </section>
 
       <SourcesBibliography references={refs} defaultOpen={false} />

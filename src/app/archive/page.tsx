@@ -265,6 +265,44 @@ function ArchiveContent() {
 
       {/* Archive Grid */}
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        {/* Community Archive Callout for rare family Documents & Nikahnamas / Chopda Ledgers */}
+        {(categoryFilter === "Documents & Nikahnamas" ||
+          categoryFilter === "Trade Ledgers (Chopdas)") && (
+          <div className="mb-8 flex flex-col items-start justify-between gap-4 rounded-2xl border-2 border-dashed border-brass/50 bg-alabaster p-6 sm:flex-row sm:items-center">
+            <div>
+              <span className="rounded-full bg-brass/15 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-brass uppercase">
+                Community Archive Callout
+              </span>
+              <h2 className="mt-2 font-serif text-2xl font-bold text-indigo-ink">
+                {categoryFilter === "Documents & Nikahnamas"
+                  ? "Help Preserve Ancestral Sunni Bohra Nikahnamas & Family Deeds"
+                  : "Help Preserve Gujarati Chopda Trade Ledgers & Hundis"}
+              </h2>
+              <p className="mt-1 max-w-2xl text-xs leading-relaxed text-muted sm:text-sm">
+                {categoryFilter === "Documents & Nikahnamas"
+                  ? "Authentic family nikahnamas, village jamaat sanads, and bilingual Gujarati–Urdu marriage contracts are rarely found in public museum repositories. If your family holds a historic nikahnama from Gujarat, South Africa, Burma, Mauritius, or the UK, upload a scan to preserve it for future generations."
+                  : "Traditional red-cloth bound Gujarati chopda account books and family shipping receipts are irreplaceable primary sources of Indian Ocean merchant history. Share a photograph or scan from your family archive."}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setFormCategory(categoryFilter);
+                setContributeOpen(true);
+              }}
+              className="inline-flex shrink-0 items-center gap-2 rounded-full bg-brass px-5 py-2.5 text-xs font-semibold text-alabaster shadow-xs transition hover:bg-brass-bright"
+            >
+              <Upload className="h-4 w-4" />
+              <span>
+                Upload{" "}
+                {categoryFilter === "Documents & Nikahnamas"
+                  ? "a Nikahnama / Document"
+                  : "a Trade Ledger"}
+              </span>
+            </button>
+          </div>
+        )}
+
         {filteredArtifacts.length === 0 ? (
           <div className="archival-card rounded-2xl p-12 text-center text-muted">
             No archival items matched your filters. Try clearing your search or

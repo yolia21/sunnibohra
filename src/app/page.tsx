@@ -19,6 +19,8 @@ import { SUNNI_BOHRA_BRANCHES } from "@/data/branches";
 import { SEED_ARTIFACTS } from "@/data/artifacts";
 import { NOTABLE_FIGURES } from "@/data/notableFigures";
 import { ArchivalPlate } from "@/components/ArchivalPlate";
+import { ArchivalBlockquote } from "@/components/CitationsSection";
+import { ARCHIVAL_QUOTES } from "@/data/citations";
 
 export default function HomePage() {
   const { fallbackCopy } = useLanguage();
@@ -253,6 +255,11 @@ export default function HomePage() {
             </div>
           ))}
         </div>
+      </section>
+
+      {/* Editorial Pull-Quote Band */}
+      <section className="mx-auto max-w-5xl px-4 pt-14 sm:px-6 lg:px-8">
+        <ArchivalBlockquote quote={ARCHIVAL_QUOTES["das-gupta-ghafur"]} />
       </section>
 
       {/* Regional Branches Preview */}

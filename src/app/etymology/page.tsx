@@ -18,8 +18,11 @@ import {
   SURNAME_GROUPS,
   SurnameGroup,
 } from "@/data/etymology";
-import { getReferencesByIds } from "@/data/citations";
-import { InlineCite, SourcesBibliography } from "@/components/CitationsSection";
+import { ARCHIVAL_QUOTES, getReferencesByIds } from "@/data/citations";
+import {
+  ArchivalBlockquote,
+  SourcesBibliography,
+} from "@/components/CitationsSection";
 
 const GLOSSARY_CATEGORIES: Array<"All" | GlossaryTerm["category"]> = [
   "All",
@@ -106,10 +109,8 @@ export default function EtymologyPage() {
           </h1>
           <p className="mt-4 max-w-3xl text-base leading-relaxed text-muted">
             How an ancient Sanskrit mercantile root shaped the Gujarati{" "}
-            <em>Vohra / Bohra</em> identity,
-            <InlineCite num={2} />
-            <InlineCite num={3} /> how {totalSurnames}+ authentic family
-            surnames preserve village and trade memory, and the living
+            <em>Vohra / Bohra</em> identity, how {totalSurnames}+ authentic
+            family surnames preserve village and trade memory, and the living
             vocabulary of Sunni Bohra households.
           </p>
         </div>
@@ -117,6 +118,9 @@ export default function EtymologyPage() {
 
       {/* Visual Etymology Tree */}
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <div className="mb-10">
+          <ArchivalBlockquote quote={ARCHIVAL_QUOTES["vohorvu-etymology"]} />
+        </div>
         <h2 className="font-serif text-3xl font-bold text-indigo-ink">
           Visual Etymology Tree
         </h2>

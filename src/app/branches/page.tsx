@@ -18,7 +18,6 @@ import {
 import { ARCHIVAL_QUOTES, getReferencesByIds } from "@/data/citations";
 import {
   ArchivalBlockquote,
-  InlineCite,
   SourcesBibliography,
 } from "@/components/CitationsSection";
 
@@ -79,8 +78,6 @@ export default function BranchesPage() {
             centuries of mercantile and agrarian enterprise, Sunni Bohras
             encompass six major regional lineages spanning South, Central, and
             North Gujarat as well as the Saurashtra (Kathiawar) peninsula.
-            <InlineCite num={2} />
-            <InlineCite num={3} />
           </p>
 
           {/* Filter & Village Search Bar */}
@@ -164,9 +161,6 @@ export default function BranchesPage() {
                     </p>
                     <p className="mt-4 text-sm leading-relaxed text-charcoal sm:text-base">
                       {branch.summary}
-                      {branch.citationNums.map((num) => (
-                        <InlineCite key={num} num={num} />
-                      ))}
                     </p>
 
                     <div className="mt-6">
@@ -274,10 +268,9 @@ export default function BranchesPage() {
                   (&ldquo;trader&rdquo;). During the Gujarat Sultanate,
                   especially under the leadership of Jafar Patani and Syed
                   Ja&apos;far Ahmad Shirazi (1538 CE), a large portion of the
-                  community consolidated within Sunni Hanafi Islam
-                  <InlineCite num={1} />
-                  <InlineCite num={3} /> while others remained within the
-                  Fatimid/Tayyibi Ismaili Da&apos;wat tradition.
+                  community consolidated within Sunni Hanafi Islam while others
+                  remained within the Fatimid/Tayyibi Ismaili Da&apos;wat
+                  tradition.
                 </div>
               </div>
             </div>

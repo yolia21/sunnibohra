@@ -20,8 +20,11 @@ import {
   StandardRegion,
 } from "@/data/notableFigures";
 import { ArchivalPhoto } from "@/components/ArchivalPhoto";
-import { InlineCite, SourcesBibliography } from "@/components/CitationsSection";
-import { getReferencesByIds } from "@/data/citations";
+import {
+  ArchivalBlockquote,
+  SourcesBibliography,
+} from "@/components/CitationsSection";
+import { ARCHIVAL_QUOTES, getReferencesByIds } from "@/data/citations";
 
 export default function NotablePage() {
   const [fieldFilter, setFieldFilter] = useState<"All" | NotableField>("All");
@@ -225,7 +228,7 @@ export default function NotablePage() {
                     monogram={fig.monogram}
                     subtitle={fig.roleTitle}
                     aspectClass="aspect-[16/9]"
-                    objectPosition="object-[50%_22%]"
+                    objectPosition={fig.photoPosition ?? "object-top"}
                   />
 
                   <div className="p-6">
@@ -267,9 +270,6 @@ export default function NotablePage() {
 
                     <p className="mt-4 text-sm leading-relaxed text-charcoal">
                       {fig.biography}
-                      {fig.citationNums?.map((num) => (
-                        <InlineCite key={num} num={num} />
-                      ))}
                     </p>
 
                     <div className="mt-5">
@@ -307,6 +307,11 @@ export default function NotablePage() {
             ))}
           </div>
         )}
+      </section>
+
+      {/* Editorial Pull-Quote */}
+      <section className="mx-auto max-w-5xl px-4 pt-6 sm:px-6 lg:px-8">
+        <ArchivalBlockquote quote={ARCHIVAL_QUOTES["kathrada-heritage"]} />
       </section>
 
       <SourcesBibliography references={refs} />

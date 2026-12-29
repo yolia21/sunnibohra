@@ -1,38 +1,33 @@
 "use client";
 
 import React, { useState } from "react";
-import { BookMarked, ChevronDown, ExternalLink, Quote } from "lucide-react";
+import { BookMarked, ChevronDown, ExternalLink } from "lucide-react";
 import { AcademicReference, ArchivalQuote } from "@/data/citations";
-
-export function InlineCite({ num }: { num: number }) {
-  return (
-    <a
-      href={`#ref-${num}`}
-      aria-label={`Jump to reference ${num}`}
-      className="notranslate ms-0.5 inline-flex align-super font-mono text-[10px] font-bold text-terracotta transition hover:text-brass hover:underline"
-    >
-      [{num}]
-    </a>
-  );
-}
 
 export function ArchivalBlockquote({ quote }: { quote: ArchivalQuote }) {
   return (
-    <blockquote className="relative overflow-hidden rounded-2xl border border-brass/35 bg-alabaster p-6 shadow-xs sm:p-7">
+    <blockquote className="relative overflow-hidden rounded-2xl border border-archival-border bg-alabaster ps-6 pe-6 py-6 shadow-xs sm:ps-8 sm:pe-8">
       <div className="absolute start-0 top-0 bottom-0 w-1 bg-brass" />
-      <div className="flex items-start gap-3">
-        <Quote className="mt-1 h-5 w-5 shrink-0 text-brass/70" />
-        <div>
-          <p className="font-serif text-lg leading-relaxed italic text-indigo-ink sm:text-xl">
-            &ldquo;{quote.excerpt}&rdquo;
-            <InlineCite num={quote.citationNum} />
-          </p>
-          <footer className="mt-3 text-xs text-muted">
-            <strong className="text-charcoal">{quote.attribution}</strong> —{" "}
-            <em>{quote.workTitle}</em> ({quote.year})
-          </footer>
-        </div>
-      </div>
+      <p className="font-serif text-xl leading-relaxed italic text-indigo-ink sm:text-2xl">
+        &ldquo;{quote.excerpt}&rdquo;
+      </p>
+      <footer className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+        <span>
+          — <strong className="text-charcoal">{quote.attribution}</strong>,{" "}
+          <em>{quote.workTitle}</em> ({quote.year})
+        </span>
+        {quote.sourceUrl && (
+          <a
+            href={quote.sourceUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 font-medium text-brass transition hover:text-terracotta hover:underline"
+          >
+            <span>Source</span>
+            <ExternalLink className="h-3 w-3" />
+          </a>
+        )}
+      </footer>
     </blockquote>
   );
 }
@@ -44,60 +39,48 @@ interface SourcesBibliographyProps {
 
 export function SourcesBibliography({
   references,
-  defaultOpen = true,
+  defaultOpen = false,
 }: SourcesBibliographyProps) {
   const [open, setOpen] = useState(defaultOpen);
 
   return (
     <section
-      aria-label="Sources and Academic References"
+      aria-label="Selected Reading and Sources"
       className="mx-auto mt-12 max-w-7xl px-4 sm:px-6 lg:px-8"
     >
-      <div className="overflow-hidden rounded-2xl border border-archival-border-strong bg-alabaster">
+      <div className="overflow-hidden rounded-2xl border border-archival-border bg-alabaster/90">
         <button
           type="button"
           onClick={() => setOpen((prev) => !prev)}
           aria-expanded={open}
-          className="flex w-full items-center justify-between gap-4 bg-sand/60 px-6 py-4 text-start transition hover:bg-sand"
+          className="flex w-full items-center justify-between gap-4 px-6 py-3.5 text-start transition hover:bg-sand/50"
         >
           <div className="flex items-center gap-2.5">
-            <BookMarked className="h-5 w-5 text-brass" />
-            <div>
-              <h2 className="font-serif text-xl font-bold text-indigo-ink">
-                Sources &amp; Academic References ({references.length})
-              </h2>
-              <p className="text-xs text-muted">
-                Primary chronicles, colonial gazetteers, and peer-reviewed
-                historical scholarship
-              </p>
-            </div>
+            <BookMarked className="h-4 w-4 text-brass" />
+            <span className="font-serif text-lg font-bold text-indigo-ink">
+              Selected Reading &amp; Sources ({references.length})
+            </span>
           </div>
           <ChevronDown
-            className={`h-5 w-5 shrink-0 text-indigo-ink transition-transform ${
-              open ? "rotate-180" : ""
+            className={`h-4 w-4 shrink-0 text-muted transition-transform ${
+              open ? "rotate-180 text-indigo-ink" : ""
             }`}
           />
         </button>
 
         {open && (
-          <ol className="divide-y divide-archival-border px-6 py-2">
+          <ul className="divide-y divide-archival-border border-t border-archival-border px-6 py-2">
             {references.map((ref) => (
               <li
                 key={ref.id}
-                id={`ref-${ref.num}`}
-                className="flex flex-col gap-1 py-4 text-xs sm:flex-row sm:items-start sm:gap-4"
+                className="flex flex-col gap-1 py-3.5 text-xs sm:flex-row sm:items-start sm:justify-between sm:gap-4"
               >
-                <span className="notranslate shrink-0 font-mono text-xs font-bold text-terracotta">
-                  [{ref.num}]
-                </span>
                 <div className="flex-1 leading-relaxed text-charcoal">
                   <span className="font-semibold text-indigo-ink">
                     {ref.author}
                   </span>{" "}
                   ({ref.year}). <em>{ref.title}</em>. {ref.publication}.
-                  {ref.note && (
-                    <p className="mt-1 text-muted">{ref.note}</p>
-                  )}
+                  {ref.note && <p className="mt-1 text-muted">{ref.note}</p>}
                 </div>
                 <a
                   href={ref.url}
@@ -110,7 +93,7 @@ export function SourcesBibliography({
                 </a>
               </li>
             ))}
-          </ol>
+          </ul>
         )}
       </div>
     </section>

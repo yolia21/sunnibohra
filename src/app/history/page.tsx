@@ -15,7 +15,6 @@ import { ArchivalPhoto } from "@/components/ArchivalPhoto";
 import { ARCHIVAL_QUOTES, getReferencesByIds } from "@/data/citations";
 import {
   ArchivalBlockquote,
-  InlineCite,
   SourcesBibliography,
 } from "@/components/CitationsSection";
 
@@ -60,12 +59,9 @@ export default function HistoryPage() {
           </h1>
           <p className="mt-4 max-w-3xl text-base leading-relaxed text-muted">
             Trace the unbroken arc from the Greco-Roman trade emporium of{" "}
-            <em>Barygaza</em> (Bharuch)
-            <InlineCite num={5} /> through the Gujarat Sultanate
-            <InlineCite num={1} />
-            <InlineCite num={3} />, Mughal Surat (<em>Bab-ul-Makkah</em>)
-            <InlineCite num={4} />, colonial Indian Ocean steamship diasporas,
-            and 20th-century migrations.
+            <em>Barygaza</em> (Bharuch) through the Gujarat Sultanate, Mughal
+            Surat (<em>Bab-ul-Makkah</em>), colonial Indian Ocean steamship
+            diasporas, and 20th-century migrations.
           </p>
 
           {/* Quick Era Jump Bar + Expand Controls */}
@@ -166,9 +162,6 @@ export default function HistoryPage() {
                       </p>
                       <p className="mt-3 text-sm leading-relaxed text-charcoal sm:text-base">
                         {era.summary}
-                        {era.citationNums.map((num) => (
-                          <InlineCite key={num} num={num} />
-                        ))}
                       </p>
                     </div>
                     <ChevronDown
