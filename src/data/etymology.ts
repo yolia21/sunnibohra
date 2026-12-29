@@ -7,17 +7,27 @@ export interface EtymologyStage {
   note: string;
 }
 
+export interface SurnameEntry {
+  name: string;
+  lineage: string;
+  originNote: string;
+}
+
 export interface SurnameGroup {
-  category: string;
+  category: "Occupational & Mercantile" | "Village-Based / Toponymic" | "Honorific & Agrarian Titles" | "Regional & Diaspora Lineages";
   description: string;
-  examples: { name: string; originNote: string }[];
+  examples: SurnameEntry[];
 }
 
 export interface GlossaryTerm {
   id: string;
   term: string;
   gujaratiScript?: string;
-  category: "Kinship & Community" | "Culinary Heritage" | "Daily & Mercantile" | "Faith & Ceremony";
+  category:
+    | "Kinship & Community"
+    | "Culinary Heritage"
+    | "Daily & Mercantile"
+    | "Faith & Ceremony";
   pronunciation: string;
   meaning: string;
   etymologyOrigin: string;
@@ -45,70 +55,248 @@ export const ETYMOLOGY_TREE: EtymologyStage[] = [
     stage: 3,
     language: "Community Designation",
     scriptWord: "વોહરા / બોહરા",
-    transliteration: "Vohra / Bohra",
+    transliteration: "Vohra / Vahora / Bohra",
     meaning: "Merchant, trader, person of commerce",
-    note: "In Gujarati pronunciation, initial 'v' (વ) and 'b' (બ) historically alternate across dialects—producing both Vohra and Bohra.",
+    note: "In Gujarati pronunciation, initial 'v' (વ) and 'b' (બ) historically alternate across dialects—producing Vohra, Vahora, Vora, and Bohra.",
   },
 ];
 
 export const REGIONAL_NAMING_NUANCES = [
   {
-    form: "Vohra (વોહરા)",
-    whereUsed: "Charotar (Anand/Kheda), Bharuch, Patan, Ahmedabad, and Gujarati-language records",
+    form: "Vohra / Vahora / Vora (વોહરા)",
+    whereUsed:
+      "Charotar (Anand/Kheda), Bharuch, Kadi, Kathiawar, and Gujarati-language records",
     explanation:
-      "Closest to the Gujarati verb vohorvu. Widely used as both a community descriptor ('Sunni Vohra') and a family surname across Central and North Gujarat.",
+      "Closest to the Gujarati verb vohorvu. Widely used as both a community descriptor ('Sunni Vohra' / 'Vahora Patel') and a family surname across Central, North, and Saurashtra Gujarat.",
   },
   {
     form: "Bohra (બોહરા / بوہرا)",
-    whereUsed: "Surat, South Africa, Burma (Myanmar), Mauritius/Réunion, UK, and English/Urdu historical records",
+    whereUsed:
+      "Surat, South Africa, Zimbabwe, Burma (Myanmar), Mauritius/Réunion, UK, and English/Urdu records",
     explanation:
       "Reflects the natural v→b phonetic shift in South Gujarati and Hindustani/Urdu rendering, popularized internationally through colonial port registries and census records.",
   },
   {
     form: "Ja'fari Bohra (جعفری بوہرا)",
-    whereUsed: "15th–19th century Persian chronicles (such as Mir'at-i-Ahmadi) and classical historical texts",
+    whereUsed:
+      "16th–19th century Persian chronicles (Mirat-i-Ahmadi) and Patani historical records",
     explanation:
-      "The historical designation for Sunni Bohras following the 14th–15th century Gujarat Sultanate era, honoring the Sunni scholar Syed Ja'far.",
+      "The classical historical designation for Sunni Bohras following the Gujarat Sultanate era, honoring Jafar Patani and Syed Ja'far Ahmad Shirazi (1538 CE).",
   },
 ];
 
 export const SURNAME_GROUPS: SurnameGroup[] = [
   {
-    category: "Village & Geographic Surnames",
+    category: "Occupational & Mercantile",
     description:
-      "Derived from ancestral towns and villages in Surat, Bharuch, and Charotar—preserving geographic memory even four generations into the diaspora.",
+      "Surnames inherited from scholarship, judicial service, accounting, education, and maritime trade guilds.",
     examples: [
-      { name: "Kathrada", originNote: "From Kathor (Surat district)" },
-      { name: "Randeria / Randeri", originNote: "From the historic port of Rander (Surat)" },
-      { name: "Tankaria / Tankariwala", originNote: "From Tankaria (Bharuch district)" },
-      { name: "Palejwala", originNote: "From Palej (Bharuch district)" },
-      { name: "Kholvadia", originNote: "From Kholvad (Surat district)" },
-      { name: "Naroliwala", originNote: "From Nani Naroli (Surat district)" },
+      {
+        name: "Vohra / Vahora / Vora",
+        lineage: "Charotar · Bharuchi · Patani · Kadiwal · Kathiawari",
+        originNote: "Direct occupational surname meaning merchant/trader",
+      },
+      {
+        name: "Merchant",
+        lineage: "Surti · Bharuchi · Kathiawari",
+        originNote: "Anglicized colonial-era port trade title in Bombay, Surat & Rangoon",
+      },
+      {
+        name: "Munshi",
+        lineage: "Surti · Bharuchi · Charotar",
+        originNote: "Scribe, accountant, or Persian/Gujarati secretary",
+      },
+      {
+        name: "Master",
+        lineage: "Surti · Bharuchi · UK / SA",
+        originNote: "Educator, schoolmaster, or guild master",
+      },
+      {
+        name: "Kazi / Qazi",
+        lineage: "Patani · Surti · Bharuchi",
+        originNote: "Islamic jurist or magistrate (e.g., Mughal Chief Qazi Abdul Wahhab)",
+      },
+      {
+        name: "Molvi / Maulvi",
+        lineage: "Surti · Bharuchi · Patani",
+        originNote: "Traditional Islamic scholar and teacher",
+      },
+      {
+        name: "Khalifa",
+        lineage: "Surti · Bharuchi · Kathiawari",
+        originNote: "Master craftsman, civic leader, or guild deputy",
+      },
+      {
+        name: "Shaikh",
+        lineage: "All Regional Branches",
+        originNote: "Respected elder or scholarly lineage title across Gujarat",
+      },
     ],
   },
   {
-    category: "Civic, Agrarian & Mercantile Titles",
+    category: "Village-Based / Toponymic",
     description:
-      "Titles historically granted for village headmanship, revenue stewardship, literacy, or trade leadership.",
+      "Derived from ancestral towns and villages in Surat, Bharuch, and Charotar—preserving geographic memory across generations.",
     examples: [
-      { name: "Patel", originNote: "Historic village headman / landholder title across Bharuch, Surat, and Charotar" },
-      { name: "Desai", originNote: "District revenue steward / regional civic title in Gujarat" },
-      { name: "Munshi", originNote: "Scribe, accountant, or Persian/Gujarati secretary" },
-      { name: "Master", originNote: "Educator, schoolmaster, or guild master" },
-      { name: "Vohra / Bohra", originNote: "Direct occupational surname meaning merchant/trader" },
+      {
+        name: "Kathrada",
+        lineage: "Surti (South Africa)",
+        originNote: "From Kathor (Surat district) — e.g., Ahmed Kathrada",
+      },
+      {
+        name: "Randeria / Randeri",
+        lineage: "Surti (Burma · Karachi · Gujarat)",
+        originNote: "From the historic port town of Rander on the Tapi River",
+      },
+      {
+        name: "Tankaria / Tankariwala",
+        lineage: "Bharuchi (UK · Gujarat)",
+        originNote: "From Tankaria village in Bharuch district",
+      },
+      {
+        name: "Palejwala",
+        lineage: "Bharuchi",
+        originNote: "From Palej in Bharuch district",
+      },
+      {
+        name: "Kholvadia",
+        lineage: "Surti (South Africa · Gujarat)",
+        originNote: "From Kholvad village in Surat district",
+      },
+      {
+        name: "Naroliwala",
+        lineage: "Surti",
+        originNote: "From Nani Naroli in Surat district",
+      },
+      {
+        name: "Vastanvi",
+        lineage: "Surti / Bharuchi",
+        originNote: "From Vastan village in Surat district — e.g., Maulana Ghulam Mohammad Vastanvi",
+      },
+      {
+        name: "Limbada",
+        lineage: "Bharuchi / Surti (UK · SA)",
+        originNote: "From ancestral village lineage in South Gujarat",
+      },
+      {
+        name: "Piperdy",
+        lineage: "Surti (South Africa · Mauritius)",
+        originNote: "Historic Surti village-linked merchant surname",
+      },
+      {
+        name: "Patel-Bharuchi",
+        lineage: "Bharuchi (UK · North America)",
+        originNote: "Compound identifier linking Bharuch village Patel roots",
+      },
     ],
   },
   {
-    category: "Lineage & Clan Surnames",
+    category: "Honorific & Agrarian Titles",
     description:
-      "Distinctive family names carried across South Africa, Burma, Réunion, the UK, and Gujarat.",
+      "Titles historically granted for village headmanship, revenue stewardship, and agrarian landholding in Gujarat.",
     examples: [
-      { name: "Dadoo", originNote: "Prominent Kholvad/Surti lineage in South Africa and Gujarat" },
-      { name: "Bhayat", originNote: "Historic Surti/Bharuchi merchant family name" },
-      { name: "Nana", originNote: "Well-known Surti diaspora lineage (South Africa & Gujarat)" },
-      { name: "Chohan / Chauhan", originNote: "Historic Rajput-origin mercantile clan name in Gujarat" },
-      { name: "Motala", originNote: "Prominent Nani Naroli / Surti scholarly and merchant lineage" },
-      { name: "Cachalia", originNote: "Historic Surti family lineage prominent in South African civic history" },
+      {
+        name: "Patel",
+        lineage: "Bharuchi · Surti · Charotar",
+        originNote: "Historic village headman and landholder title (e.g., Ahmad Patel, Hafiz Patel)",
+      },
+      {
+        name: "Desai",
+        lineage: "Surti · Bharuchi · Charotar",
+        originNote: "District revenue steward and regional civic title",
+      },
+      {
+        name: "Vali",
+        lineage: "Bharuchi · Surti (UK · SA)",
+        originNote: "Guardian or respected community steward title",
+      },
+      {
+        name: "Chohan / Chauhan",
+        lineage: "Kathiawari · Charotar · Bharuchi",
+        originNote: "Historic Rajput-origin mercantile clan name in Gujarat",
+      },
+    ],
+  },
+  {
+    category: "Regional & Diaspora Lineages",
+    description:
+      "Distinctive Sunni Bohra family surnames carried across South Africa, Zimbabwe, Mauritius, Réunion, Burma, the UK, and Gujarat.",
+    examples: [
+      {
+        name: "Dadoo",
+        lineage: "Surti (Kholvad · South Africa)",
+        originNote: "Prominent Kholvad/Surti lineage — e.g., Dr. Yusuf Dadoo",
+      },
+      {
+        name: "Cachalia",
+        lineage: "Surti (South Africa)",
+        originNote: "Historic Transvaal civic & anti-apartheid lineage — e.g., Amina Cachalia",
+      },
+      {
+        name: "Bhayat",
+        lineage: "Surti · Bharuchi (SA · UK)",
+        originNote: "Well-known South Gujarat mercantile family name",
+      },
+      {
+        name: "Nana",
+        lineage: "Surti (South Africa · Gujarat)",
+        originNote: "Historic Surti diaspora merchant family name",
+      },
+      {
+        name: "Olia",
+        lineage: "Surti (Gujarat · SA · UK · US)",
+        originNote: "Distinguished Surti Sunni Bohra family surname",
+      },
+      {
+        name: "Timol",
+        lineage: "Surti (South Africa)",
+        originNote: "Prominent Transvaal Surti lineage — e.g., Ahmed Timol",
+      },
+      {
+        name: "Motala",
+        lineage: "Surti (Nani Naroli · UK · SA)",
+        originNote: "Scholarly and merchant lineage — e.g., Moulana Yusuf Motala",
+      },
+      {
+        name: "Issa",
+        lineage: "Bharuchi / Surti (Blackburn, UK)",
+        originNote: "Prominent Lancashire Gujarati Sunni family — e.g., Mohsin & Zuber Issa",
+      },
+      {
+        name: "Zumla",
+        lineage: "Surti / Bharuchi (Zambia · UK)",
+        originNote: "Southern African & British academic lineage — e.g., Prof. Sir Alimuddin Zumla",
+      },
+      {
+        name: "Deedat",
+        lineage: "Surti (Tadkeshwar · South Africa)",
+        originNote: "Tadkeshwar Surti family — e.g., Ahmed Deedat",
+      },
+      {
+        name: "Menk",
+        lineage: "Bharuchi / Surti (Zimbabwe)",
+        originNote: "Southern African scholarly lineage — e.g., Mufti Ismail ibn Musa Menk",
+      },
+      {
+        name: "Atchia",
+        lineage: "Surti (Mauritius)",
+        originNote: "Historic Port Louis civic & philanthropic lineage — e.g., Major Ibrahim Atchia",
+      },
+      {
+        name: "Asvat",
+        lineage: "Surti (South Africa)",
+        originNote: "Historic Transvaal family — e.g., Zainab Asvat & Dr. Abu Baker Asvat",
+      },
+      {
+        name: "Hossen",
+        lineage: "Surti (Mauritius & Réunion)",
+        originNote: "Historic Mascarene merchant lineage — e.g., Ajum Goolam Hossen",
+      },
+      {
+        name: "Amla",
+        lineage: "Surti (South Africa)",
+        originNote: "Durban Surti family lineage — e.g., Hashim Amla",
+      },
     ],
   },
 ];
@@ -189,7 +377,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     meaning: "Gated historic neighborhood cluster (pol) and carved wooden courtyard townhouse (haveli)",
     etymologyOrigin: "Gujarati / Persian (Haweli)",
     usageNote:
-      "Defines traditional urban Sunni Bohra residential life in Ahmedabad, Surat, Bharuch, and Patan.",
+      "Defines traditional urban Sunni Bohra residential life in Ahmedabad, Kadi, Surat, Bharuch, and Patan.",
   },
   {
     id: "bapa-mai",

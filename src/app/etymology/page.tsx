@@ -16,7 +16,10 @@ import {
   GlossaryTerm,
   REGIONAL_NAMING_NUANCES,
   SURNAME_GROUPS,
+  SurnameGroup,
 } from "@/data/etymology";
+import { getReferencesByIds } from "@/data/citations";
+import { InlineCite, SourcesBibliography } from "@/components/CitationsSection";
 
 const GLOSSARY_CATEGORIES: Array<"All" | GlossaryTerm["category"]> = [
   "All",
@@ -26,11 +29,46 @@ const GLOSSARY_CATEGORIES: Array<"All" | GlossaryTerm["category"]> = [
   "Faith & Ceremony",
 ];
 
+const SURNAME_CATEGORIES: Array<"All" | SurnameGroup["category"]> = [
+  "All",
+  "Occupational & Mercantile",
+  "Village-Based / Toponymic",
+  "Honorific & Agrarian Titles",
+  "Regional & Diaspora Lineages",
+];
+
 export default function EtymologyPage() {
   const [glossaryCategory, setGlossaryCategory] = useState<
     "All" | GlossaryTerm["category"]
   >("All");
   const [search, setSearch] = useState("");
+  const [surnameCategory, setSurnameCategory] = useState<
+    "All" | SurnameGroup["category"]
+  >("All");
+  const [surnameSearch, setSurnameSearch] = useState("");
+
+  const totalSurnames = useMemo(
+    () => SURNAME_GROUPS.reduce((sum, g) => sum + g.examples.length, 0),
+    []
+  );
+
+  const filteredSurnameGroups = useMemo(() => {
+    const q = surnameSearch.trim().toLowerCase();
+    return SURNAME_GROUPS.filter(
+      (g) => surnameCategory === "All" || g.category === surnameCategory
+    )
+      .map((g) => ({
+        ...g,
+        examples: g.examples.filter(
+          (ex) =>
+            !q ||
+            ex.name.toLowerCase().includes(q) ||
+            ex.lineage.toLowerCase().includes(q) ||
+            ex.originNote.toLowerCase().includes(q)
+        ),
+      }))
+      .filter((g) => g.examples.length > 0);
+  }, [surnameCategory, surnameSearch]);
 
   const filteredTerms = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -48,6 +86,12 @@ export default function EtymologyPage() {
     });
   }, [glossaryCategory, search]);
 
+  const refs = getReferencesByIds([
+    "bombay-gazetteer-1899",
+    "misra-1964",
+    "mirat-i-ahmadi",
+  ]);
+
   return (
     <div className="pb-16">
       {/* Header */}
@@ -62,9 +106,11 @@ export default function EtymologyPage() {
           </h1>
           <p className="mt-4 max-w-3xl text-base leading-relaxed text-muted">
             How an ancient Sanskrit mercantile root shaped the Gujarati{" "}
-            <em>Vohra / Bohra</em> identity, how ancestral villages became
-            global family surnames, and the living vocabulary of Sunni Bohra
-            households.
+            <em>Vohra / Bohra</em> identity,
+            <InlineCite num={2} />
+            <InlineCite num={3} /> how {totalSurnames}+ authentic family
+            surnames preserve village and trade memory, and the living
+            vocabulary of Sunni Bohra households.
           </p>
         </div>
       </section>
@@ -82,10 +128,9 @@ export default function EtymologyPage() {
           {ETYMOLOGY_TREE.map((node, index) => (
             <React.Fragment key={node.stage}>
               <motion.div
-                initial={{ opacity: 0, y: 14 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.4, delay: index * 0.1 }}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.35, delay: index * 0.08 }}
                 className="archival-card flex flex-col justify-between rounded-2xl p-6 lg:col-span-3"
               >
                 <div>
@@ -125,10 +170,7 @@ export default function EtymologyPage() {
           </h3>
           <div className="mt-5 grid gap-5 md:grid-cols-3">
             {REGIONAL_NAMING_NUANCES.map((item) => (
-              <div
-                key={item.form}
-                className="archival-card rounded-2xl p-5"
-              >
+              <div key={item.form} className="archival-card rounded-2xl p-5">
                 <p className="font-serif text-xl font-bold text-indigo-ink">
                   {item.form}
                 </p>
@@ -144,30 +186,67 @@ export default function EtymologyPage() {
         </div>
       </section>
 
-      {/* Surname Lineages */}
+      {/* Expanded 35+ Surnames Explorer */}
       <section className="border-y border-archival-border bg-sand/40 py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest text-terracotta uppercase">
-            <Tag className="h-4 w-4" />
-            <span>Onomastics &amp; Ancestry</span>
-          </div>
-          <h2 className="mt-2 font-serif text-3xl font-bold text-indigo-ink">
-            How Villages, Trades &amp; Titles Became Surnames
-          </h2>
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+              <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest text-terracotta uppercase">
+                <Tag className="h-4 w-4" />
+                <span>Onomastics &amp; Ancestry ({totalSurnames} Surnames)</span>
+              </div>
+              <h2 className="mt-2 font-serif text-3xl font-bold text-indigo-ink">
+                Sunni Bohra &amp; Sunni Vohra Surnames Explorer
+              </h2>
+            </div>
 
-          <div className="mt-8 grid gap-6 lg:grid-cols-3">
-            {SURNAME_GROUPS.map((group) => (
+            <div className="relative w-full lg:w-80">
+              <Search className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+              <input
+                type="text"
+                value={surnameSearch}
+                onChange={(e) => setSurnameSearch(e.target.value)}
+                placeholder="Search surname (e.g., Olia, Kathrada, Patel)..."
+                className="w-full rounded-full border border-archival-border-strong bg-alabaster py-2 ps-10 pe-4 text-sm text-charcoal placeholder:text-muted/70 focus:border-brass focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div className="mt-6 flex flex-wrap gap-2">
+            {SURNAME_CATEGORIES.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setSurnameCategory(cat)}
+                className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
+                  surnameCategory === cat
+                    ? "bg-indigo-ink text-alabaster"
+                    : "border border-archival-border-strong bg-alabaster text-charcoal hover:border-brass"
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+
+          <div className="mt-8 grid gap-6 lg:grid-cols-2">
+            {filteredSurnameGroups.map((group) => (
               <div
                 key={group.category}
                 className="archival-card rounded-2xl p-6"
               >
-                <h3 className="font-serif text-2xl font-bold text-indigo-ink">
-                  {group.category}
-                </h3>
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="font-serif text-2xl font-bold text-indigo-ink">
+                    {group.category}
+                  </h3>
+                  <span className="rounded-full bg-sand px-2.5 py-0.5 text-[11px] font-semibold text-indigo-ink">
+                    {group.examples.length}
+                  </span>
+                </div>
                 <p className="mt-2 text-xs leading-relaxed text-muted">
                   {group.description}
                 </p>
-                <ul className="mt-5 space-y-3">
+                <ul className="mt-5 grid gap-2.5 sm:grid-cols-2">
                   {group.examples.map((ex) => (
                     <li
                       key={ex.name}
@@ -176,7 +255,12 @@ export default function EtymologyPage() {
                       <p className="text-sm font-bold text-indigo-ink">
                         {ex.name}
                       </p>
-                      <p className="text-xs text-muted">{ex.originNote}</p>
+                      <p className="text-[10px] font-semibold text-brass">
+                        {ex.lineage}
+                      </p>
+                      <p className="mt-0.5 text-xs text-muted">
+                        {ex.originNote}
+                      </p>
                     </li>
                   ))}
                 </ul>
@@ -272,6 +356,8 @@ export default function EtymologyPage() {
           ))}
         </div>
       </section>
+
+      <SourcesBibliography references={refs} />
     </div>
   );
 }

@@ -239,8 +239,8 @@ export default function HomePage() {
         <div className="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-4 py-8 sm:px-6 md:grid-cols-4 lg:px-8">
           {[
             { value: "2,000+ Yrs", label: "Gujarat Maritime Continuity" },
-            { value: "5 Branches", label: "Regional Heartland Lineages" },
-            { value: "6 Continents", label: "Global Diaspora Hubs" },
+            { value: "6 Lineages", label: "Regional Sunni Vohra Branches" },
+            { value: "10 Hubs", label: "Global Diaspora Atlas Pins" },
             { value: "7 Languages", label: "Multi-Script Portal Edition" },
           ].map((stat) => (
             <div key={stat.label} className="text-center">

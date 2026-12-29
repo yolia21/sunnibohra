@@ -18,11 +18,14 @@ import {
   MigrationEraId,
 } from "@/data/diaspora";
 import { DiasporaMap } from "@/components/DiasporaMap";
+import { ArchivalPhoto } from "@/components/ArchivalPhoto";
+import { SourcesBibliography } from "@/components/CitationsSection";
+import { getReferencesByIds } from "@/data/citations";
 
 function DiasporaContent() {
   const searchParams = useSearchParams();
   const [activeEra, setActiveEra] = useState<MigrationEraId>("all");
-  const [selectedHub, setSelectedHub] = useState<DiasporaHub>(DIASPORA_HUBS[1]); // South Africa default highlight
+  const [selectedHub, setSelectedHub] = useState<DiasporaHub>(DIASPORA_HUBS[3]); // South Africa default
 
   useEffect(() => {
     const hubParam = searchParams.get("hub");
@@ -40,6 +43,13 @@ function DiasporaContent() {
     (h) => activeEra === "all" || h.eras.includes(activeEra)
   );
 
+  const refs = getReferencesByIds([
+    "das-gupta-1979",
+    "vahed-indian-ocean",
+    "bombay-gazetteer-1899",
+    "misra-1964",
+  ]);
+
   return (
     <div className="pb-16">
       {/* Header */}
@@ -53,12 +63,13 @@ function DiasporaContent() {
             The Sunni Bohra Global Diaspora
           </h1>
           <p className="mt-4 max-w-3xl text-base leading-relaxed text-muted">
-            Filter historic migration waves radiating from Gujarat across the
-            Indian Ocean and beyond. Select any hub on the map or below to open
-            its regional dossier.
+            Zoom, pan, and filter five centuries of migration waves radiating
+            from Gujarat across the Arabian Sea, the Indian Ocean, Europe, and
+            North America. Select any hub pin or card to inspect its regional
+            dossier.
           </p>
 
-          {/* Toggleable Era Filters */}
+          {/* Toggleable Migration Wave Filters */}
           <div className="mt-8 flex flex-wrap gap-2">
             {MIGRATION_ERA_FILTERS.map((era) => {
               const isActive = era.id === activeEra;
@@ -78,14 +89,18 @@ function DiasporaContent() {
                       setSelectedHub(matching[0]);
                     }
                   }}
-                  className={`rounded-full px-4 py-2 text-xs font-semibold transition ${
+                  className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition ${
                     isActive
                       ? "bg-indigo-ink text-alabaster shadow-sm"
                       : "border border-archival-border-strong bg-alabaster text-charcoal hover:border-brass"
                   }`}
                 >
+                  <span
+                    className="h-2 w-2 rounded-full"
+                    style={{ backgroundColor: era.color }}
+                  />
                   <span>{era.label}</span>
-                  <span className="ms-1.5 opacity-75">({era.years})</span>
+                  <span className="opacity-75">({era.years})</span>
                 </button>
               );
             })}
@@ -105,12 +120,12 @@ function DiasporaContent() {
               onSelectHub={(hub) => setSelectedHub(hub)}
             />
 
-            {/* Quick Hub Selector Strip (great for mobile & keyboard) */}
+            {/* Quick Hub Selector Grid */}
             <div className="mt-6">
               <p className="text-xs font-semibold tracking-wider text-muted uppercase">
-                Select a Regional Hub Dossier
+                Select a Regional Hub Dossier ({filteredHubs.length})
               </p>
-              <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+              <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-5">
                 {filteredHubs.map((hub) => {
                   const isSelected = hub.id === selectedHub.id;
                   return (
@@ -120,14 +135,16 @@ function DiasporaContent() {
                       onClick={() => setSelectedHub(hub)}
                       className={`rounded-xl border p-3 text-start transition ${
                         isSelected
-                          ? "border-brass bg-indigo-ink text-alabaster shadow-md"
+                          ? "border-terracotta bg-terracotta text-alabaster shadow-md"
                           : "border-archival-border bg-alabaster text-charcoal hover:border-brass"
                       }`}
                     >
-                      <p className="truncate text-xs font-bold">{hub.name}</p>
+                      <p className="text-xs leading-snug font-bold">
+                        {hub.mapLabel}
+                      </p>
                       <p
-                        className={`mt-0.5 truncate text-[11px] ${
-                          isSelected ? "text-brass-bright" : "text-muted"
+                        className={`mt-0.5 truncate text-[10px] ${
+                          isSelected ? "text-alabaster/85" : "text-muted"
                         }`}
                       >
                         {hub.arrivalEra}
@@ -139,19 +156,21 @@ function DiasporaContent() {
             </div>
           </div>
 
-          {/* Regional Dossier Drawer / Card */}
+          {/* Regional Dossier Drawer / Card — Stacked non-overlapping header */}
           <aside className="lg:col-span-5 xl:col-span-4">
             <div className="archival-card sticky top-24 overflow-hidden rounded-2xl">
               <div className="bg-indigo-ink px-6 py-5 text-alabaster">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="rounded-full bg-brass/25 px-2.5 py-0.5 text-[11px] font-semibold text-brass-bright uppercase">
-                    {selectedHub.regionLabel}
-                  </span>
-                  <span className="text-[11px] text-alabaster/70">
+                {/* Stacked badges above title so Regional Dossier NEVER overlaps hub title */}
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rounded-full bg-terracotta px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-alabaster uppercase">
                     Regional Dossier
                   </span>
+                  <span className="rounded-full bg-brass/25 px-2.5 py-0.5 text-[11px] font-semibold text-brass-bright">
+                    {selectedHub.regionLabel}
+                  </span>
                 </div>
-                <h2 className="mt-2 font-serif text-3xl font-bold text-alabaster">
+
+                <h2 className="mt-3 font-serif text-3xl leading-tight font-bold text-alabaster">
                   {selectedHub.name}
                 </h2>
                 <div className="mt-2 flex items-center gap-2 text-xs text-brass-bright">
@@ -159,6 +178,17 @@ function DiasporaContent() {
                   <span>Arrival Era: {selectedHub.arrivalEra}</span>
                 </div>
               </div>
+
+              {/* Documentary Photo of the Regional Hub */}
+              <ArchivalPhoto
+                src={selectedHub.photoUrl}
+                alt={selectedHub.name}
+                caption={selectedHub.photoCaption}
+                credit={selectedHub.photoCredit}
+                license={selectedHub.photoLicense}
+                monogram={selectedHub.mapLabel.slice(0, 2).toUpperCase()}
+                aspectClass="aspect-[16/9]"
+              />
 
               <div className="space-y-5 p-6">
                 {/* Key Cities */}
@@ -241,6 +271,8 @@ function DiasporaContent() {
           </aside>
         </div>
       </section>
+
+      <SourcesBibliography references={refs} defaultOpen={false} />
     </div>
   );
 }

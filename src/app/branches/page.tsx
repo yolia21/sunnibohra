@@ -15,13 +15,19 @@ import {
   SUNNI_BOHRA_BRANCHES,
   SunniBohraBranch,
 } from "@/data/branches";
+import { ARCHIVAL_QUOTES, getReferencesByIds } from "@/data/citations";
+import {
+  ArchivalBlockquote,
+  InlineCite,
+  SourcesBibliography,
+} from "@/components/CitationsSection";
 
 const REGION_FILTERS: Array<"All" | SunniBohraBranch["regionTag"]> = [
   "All",
   "South Gujarat",
   "Central Gujarat",
   "North Gujarat",
-  "Saurashtra & Urban",
+  "Saurashtra & Kathiawar",
 ];
 
 export default function BranchesPage() {
@@ -47,6 +53,15 @@ export default function BranchesPage() {
     });
   }, [regionFilter, villageQuery]);
 
+  const refs = getReferencesByIds([
+    "mirat-i-ahmadi",
+    "bombay-gazetteer-1899",
+    "misra-1964",
+    "das-gupta-1979",
+    "periplus",
+    "vahed-indian-ocean",
+  ]);
+
   return (
     <div className="pb-16">
       {/* Editorial Header */}
@@ -54,16 +69,18 @@ export default function BranchesPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest text-brass uppercase">
             <Compass className="h-4 w-4" />
-            <span>Regional Lineages &amp; Sub-Communities</span>
+            <span>Six Regional Sunni Vohra &amp; Bohra Lineages</span>
           </div>
           <h1 className="mt-2 font-serif text-4xl font-bold text-indigo-ink sm:text-5xl">
             Branches of the Sunni Bohra Community
           </h1>
           <p className="mt-4 max-w-3xl text-base leading-relaxed text-muted">
-            While united by Sunni Hanafi faith, Gujarati linguistic heritage,
-            and centuries of commercial and agrarian stewardship, Sunni Bohras
-            encompass rich regional branches anchored in distinct districts and
-            ancestral villages across Gujarat.
+            United by Sunni Hanafi faith, Gujarati linguistic heritage, and
+            centuries of mercantile and agrarian enterprise, Sunni Bohras
+            encompass six major regional lineages spanning South, Central, and
+            North Gujarat as well as the Saurashtra (Kathiawar) peninsula.
+            <InlineCite num={2} />
+            <InlineCite num={3} />
           </p>
 
           {/* Filter & Village Search Bar */}
@@ -91,7 +108,7 @@ export default function BranchesPage() {
                 type="text"
                 value={villageQuery}
                 onChange={(e) => setVillageQuery(e.target.value)}
-                placeholder="Search village (e.g., Kholvad, Tankaria, Petlad)..."
+                placeholder="Search town (e.g., Kholvad, Kadi, Una, Petlad)..."
                 className="w-full rounded-full border border-archival-border-strong bg-alabaster py-2 ps-10 pe-4 text-sm text-charcoal placeholder:text-muted/70 focus:border-brass focus:outline-none"
               />
             </div>
@@ -99,8 +116,13 @@ export default function BranchesPage() {
         </div>
       </section>
 
+      {/* Primary Source Archival Blockquote */}
+      <section className="mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-8">
+        <ArchivalBlockquote quote={ARCHIVAL_QUOTES["bombay-gazetteer-vohra"]} />
+      </section>
+
       {/* Branches Grid */}
-      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         {filteredBranches.length === 0 ? (
           <div className="archival-card rounded-2xl p-10 text-center text-muted">
             No regional branches matched &ldquo;{villageQuery}&rdquo;. Try
@@ -112,10 +134,10 @@ export default function BranchesPage() {
               <motion.article
                 key={branch.id}
                 id={branch.id}
-                initial={{ opacity: 0, y: 16 }}
+                initial={{ opacity: 0, y: 14 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.4, delay: idx * 0.05 }}
+                viewport={{ once: true, amount: 0.1 }}
+                transition={{ duration: 0.35, delay: idx * 0.04 }}
                 className="archival-card overflow-hidden rounded-2xl"
               >
                 <div
@@ -142,6 +164,9 @@ export default function BranchesPage() {
                     </p>
                     <p className="mt-4 text-sm leading-relaxed text-charcoal sm:text-base">
                       {branch.summary}
+                      {branch.citationNums.map((num) => (
+                        <InlineCite key={num} num={num} />
+                      ))}
                     </p>
 
                     <div className="mt-6">
@@ -216,7 +241,7 @@ export default function BranchesPage() {
       </section>
 
       {/* Dedicated Callout Module: Understanding the Bohra Umbrella */}
-      <section className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-7xl px-4 pt-4 sm:px-6 lg:px-8">
         <div className="overflow-hidden rounded-3xl border-2 border-indigo-ink/20 bg-alabaster shadow-lg">
           <div className="bg-indigo-ink px-6 py-8 text-alabaster sm:px-10">
             <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest text-brass-bright uppercase">
@@ -228,37 +253,35 @@ export default function BranchesPage() {
             </h2>
             <p className="mt-3 max-w-3xl text-sm leading-relaxed text-alabaster/80">
               In historical literature and public conversation, Sunni Bohras are
-              frequently conflated with Shia Ismaili Bohras (such as Dawoodi
-              Bohras) or neighboring Gujarati/Sindhi mercantile communities like
+              frequently conflated with Shia Ismaili Bohras (Dawoodi, Sulaymani,
+              Alavi) or neighboring Gujarati/Sindhi mercantile communities like
               Memons and Khojas. This neutral reference clarifies shared roots
               and distinct identities.
             </p>
           </div>
 
           <div className="p-6 sm:p-10">
-            {/* Visual Divergence Summary */}
             <div className="mb-8 rounded-2xl border border-brass/30 bg-sand/50 p-5">
               <div className="flex items-start gap-3">
                 <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-brass" />
                 <div className="text-sm leading-relaxed text-charcoal">
                   <strong className="text-indigo-ink">
-                    Shared Roots, 14th–15th Century Historical Divergence:
+                    Shared Roots, 15th–16th Century Historical Divergence:
                   </strong>{" "}
                   Both <strong>Sunni Bohras</strong> and{" "}
                   <strong>Shia Ismaili Bohras</strong> share ancient Gujarati
                   mercantile ancestry and the etymology <em>Vohra / Bohra</em>{" "}
-                  (&ldquo;trader&rdquo;). During the Gujarat Sultanate (14th–15th
-                  century), a large portion of the community embraced Sunni
-                  Hanafi Islam—guided by scholars such as Syed Ja&apos;far—while
-                  others remained within the Fatimid/Tayyibi Ismaili Da&apos;wat
-                  tradition. Both branches continue to share deep Gujarati
-                  cultural affinities while maintaining distinct religious and
-                  communal institutions.
+                  (&ldquo;trader&rdquo;). During the Gujarat Sultanate,
+                  especially under the leadership of Jafar Patani and Syed
+                  Ja&apos;far Ahmad Shirazi (1538 CE), a large portion of the
+                  community consolidated within Sunni Hanafi Islam
+                  <InlineCite num={1} />
+                  <InlineCite num={3} /> while others remained within the
+                  Fatimid/Tayyibi Ismaili Da&apos;wat tradition.
                 </div>
               </div>
             </div>
 
-            {/* Structured Comparison Cards/Table */}
             <div className="grid gap-5 md:grid-cols-2">
               {BOHRA_UMBRELLA_COMPARISON.map((item, idx) => (
                 <div
@@ -308,6 +331,8 @@ export default function BranchesPage() {
           </div>
         </div>
       </section>
+
+      <SourcesBibliography references={refs} />
     </div>
   );
 }

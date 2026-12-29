@@ -16,34 +16,54 @@ import {
   NOTABLE_FIELDS,
   NOTABLE_FIGURES,
   NotableField,
+  STANDARD_REGIONS,
+  StandardRegion,
 } from "@/data/notableFigures";
+import { ArchivalPhoto } from "@/components/ArchivalPhoto";
+import { InlineCite, SourcesBibliography } from "@/components/CitationsSection";
+import { getReferencesByIds } from "@/data/citations";
 
 export default function NotablePage() {
   const [fieldFilter, setFieldFilter] = useState<"All" | NotableField>("All");
-  const [regionFilter, setRegionFilter] = useState<string>("All");
+  const [regionFilter, setRegionFilter] = useState<"All" | StandardRegion>(
+    "All"
+  );
   const [searchQuery, setSearchQuery] = useState("");
   const [suggestOpen, setSuggestOpen] = useState(false);
   const [suggestSubmitted, setSuggestSubmitted] = useState(false);
 
-  const regions = useMemo(() => {
-    const set = new Set(NOTABLE_FIGURES.map((f) => f.region));
-    return ["All", ...Array.from(set)];
+  // Only show standardized single-region tags that actually have figures (plus clean order)
+  const activeRegionOptions = useMemo(() => {
+    return STANDARD_REGIONS.filter((reg) =>
+      NOTABLE_FIGURES.some((f) => f.regions.includes(reg))
+    );
   }, []);
 
   const filteredFigures = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return NOTABLE_FIGURES.filter((f) => {
       if (fieldFilter !== "All" && f.field !== fieldFilter) return false;
-      if (regionFilter !== "All" && f.region !== regionFilter) return false;
+      if (regionFilter !== "All" && !f.regions.includes(regionFilter)) {
+        return false;
+      }
       if (!q) return true;
       return (
         f.name.toLowerCase().includes(q) ||
         f.roleTitle.toLowerCase().includes(q) ||
         f.ancestralOrigin.toLowerCase().includes(q) ||
+        f.branch.toLowerCase().includes(q) ||
         f.biography.toLowerCase().includes(q)
       );
     });
   }, [fieldFilter, regionFilter, searchQuery]);
+
+  const refs = getReferencesByIds([
+    "mirat-i-ahmadi",
+    "misra-1964",
+    "das-gupta-1979",
+    "kathrada-memoirs",
+    "vahed-indian-ocean",
+  ]);
 
   return (
     <div className="pb-16">
@@ -54,16 +74,19 @@ export default function NotablePage() {
             <div>
               <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest text-terracotta uppercase">
                 <Users className="h-4 w-4" />
-                <span>Source-Verified Biographical Directory</span>
+                <span>
+                  Source-Verified Biographical Directory ({NOTABLE_FIGURES.length}{" "}
+                  Profiles)
+                </span>
               </div>
               <h1 className="mt-2 font-serif text-4xl font-bold text-indigo-ink sm:text-5xl">
                 Notable Sunni Bohras Across History
               </h1>
               <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted">
-                Documenting historically verified anti-apartheid leaders,
-                parliamentarians, Islamic scholars, and civic philanthropists of
-                Sunni Bohra heritage—strictly cited to prevent communal
-                conflation.
+                Spanning the Mughal Empire to the 21st century—historically
+                verified jurists, maritime merchants, anti-apartheid leaders,
+                scholars, scientists, parliamentarians, and athletes of Sunni
+                Bohra heritage.
               </p>
             </div>
 
@@ -80,7 +103,7 @@ export default function NotablePage() {
             </button>
           </div>
 
-          {/* Filters */}
+          {/* Field & Clean Single-Region Filters */}
           <div className="mt-8 space-y-4">
             <div className="flex flex-wrap gap-2">
               <button
@@ -92,7 +115,7 @@ export default function NotablePage() {
                     : "border border-archival-border-strong bg-alabaster text-charcoal hover:border-brass"
                 }`}
               >
-                All Fields
+                All Fields ({NOTABLE_FIGURES.length})
               </button>
               {NOTABLE_FIELDS.map((field) => (
                 <button
@@ -110,30 +133,45 @@ export default function NotablePage() {
               ))}
             </div>
 
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <div className="relative flex-1">
-                <Search className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search by name, village origin, or historical role..."
-                  className="w-full rounded-full border border-archival-border-strong bg-alabaster py-2 ps-10 pe-4 text-sm text-charcoal placeholder:text-muted/70 focus:border-brass focus:outline-none"
-                />
-              </div>
-
-              <select
-                value={regionFilter}
-                onChange={(e) => setRegionFilter(e.target.value)}
-                aria-label="Filter by region"
-                className="rounded-full border border-archival-border-strong bg-alabaster px-4 py-2 text-sm text-charcoal focus:border-brass focus:outline-none"
+            {/* Clean Standardized Single-Region Filter Pills */}
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-semibold text-muted">Region:</span>
+              <button
+                type="button"
+                onClick={() => setRegionFilter("All")}
+                className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
+                  regionFilter === "All"
+                    ? "bg-terracotta text-alabaster"
+                    : "border border-archival-border-strong bg-alabaster text-charcoal hover:border-terracotta"
+                }`}
               >
-                {regions.map((r) => (
-                  <option key={r} value={r}>
-                    {r === "All" ? "All Regions" : r}
-                  </option>
-                ))}
-              </select>
+                All Regions
+              </button>
+              {activeRegionOptions.map((reg) => (
+                <button
+                  key={reg}
+                  type="button"
+                  onClick={() => setRegionFilter(reg)}
+                  className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
+                    regionFilter === reg
+                      ? "bg-terracotta text-alabaster"
+                      : "border border-archival-border-strong bg-alabaster text-charcoal hover:border-terracotta"
+                  }`}
+                >
+                  {reg}
+                </button>
+              ))}
+            </div>
+
+            <div className="relative max-w-xl">
+              <Search className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search by name, village origin, branch, or historical role..."
+                className="w-full rounded-full border border-archival-border-strong bg-alabaster py-2 ps-10 pe-4 text-sm text-charcoal placeholder:text-muted/70 focus:border-brass focus:outline-none"
+              />
             </div>
           </div>
         </div>
@@ -147,19 +185,22 @@ export default function NotablePage() {
             <strong className="text-indigo-ink">
               Editorial Verification Standard:
             </strong>{" "}
-            Every entry carries a verification status and published source
-            citation to ensure historical accuracy and avoid conflating Sunni
-            Bohra figures with notable Dawoodi Bohras, Memons, or Khojas.
+            Every individual biography carries a verification status and
+            published citation to maintain scholarly accuracy and avoid
+            conflating Sunni Bohras with Dawoodi Bohras, Memons, or Khojas.
+            Portraits are exclusively authentic Wikimedia Commons photographs
+            with license attribution; where no public-domain portrait exists, an
+            archival monogram plate is displayed.
           </div>
         </div>
       </section>
 
-      {/* Notable Figures List */}
+      {/* Notable Figures Grid */}
       <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         {filteredFigures.length === 0 ? (
           <div className="archival-card rounded-2xl p-10 text-center text-muted">
             No notable figures matched your current filter. Try choosing
-            &ldquo;All Fields&rdquo; or clearing the search box.
+            &ldquo;All Fields&rdquo; or &ldquo;All Regions&rdquo;.
           </div>
         ) : (
           <div className="grid gap-6 lg:grid-cols-2">
@@ -167,62 +208,88 @@ export default function NotablePage() {
               <article
                 key={fig.id}
                 id={fig.id}
-                className="archival-card flex flex-col justify-between rounded-2xl p-6 sm:p-7"
+                className="archival-card flex flex-col justify-between overflow-hidden rounded-2xl"
               >
                 <div>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="rounded-full bg-indigo-ink px-3 py-0.5 text-[11px] font-semibold text-alabaster">
-                      {fig.field}
-                    </span>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-brass/15 px-2.5 py-0.5 text-[11px] font-semibold text-brass">
-                      <BookOpenCheck className="h-3.5 w-3.5" />
-                      <span>{fig.verificationStatus}</span>
-                    </span>
-                  </div>
+                  {/* Verified Wikimedia Portrait OR Clean Archival Monogram Plate */}
+                  <ArchivalPhoto
+                    src={fig.photoUrl}
+                    alt={fig.name}
+                    caption={
+                      fig.photoUrl
+                        ? `${fig.name} · Source: ${fig.photoCredit ?? "Wikimedia Commons"}`
+                        : `${fig.name} (${fig.lifespan}) · Biographical Archive Record`
+                    }
+                    credit={fig.photoCredit}
+                    license={fig.photoLicense}
+                    monogram={fig.monogram}
+                    subtitle={fig.roleTitle}
+                    aspectClass="aspect-[16/9]"
+                    objectPosition="object-[50%_22%]"
+                  />
 
-                  <div className="mt-4 flex items-baseline justify-between gap-2">
-                    <h2 className="font-serif text-3xl font-bold text-indigo-ink">
-                      {fig.name}
-                    </h2>
-                    <span className="shrink-0 font-mono text-xs font-semibold text-muted">
-                      {fig.lifespan}
-                    </span>
-                  </div>
+                  <div className="p-6">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="rounded-full bg-indigo-ink px-3 py-0.5 text-[11px] font-semibold text-alabaster">
+                        {fig.field}
+                      </span>
+                      <span className="inline-flex items-center gap-1 rounded-full bg-brass/15 px-2.5 py-0.5 text-[11px] font-semibold text-brass">
+                        <BookOpenCheck className="h-3.5 w-3.5" />
+                        <span>{fig.verificationStatus}</span>
+                      </span>
+                    </div>
 
-                  <p className="mt-1 text-sm font-semibold text-terracotta">
-                    {fig.roleTitle}
-                  </p>
+                    <div className="mt-4 flex items-baseline justify-between gap-2">
+                      <h2 className="font-serif text-3xl font-bold text-indigo-ink">
+                        {fig.name}
+                      </h2>
+                      <span className="shrink-0 font-mono text-xs font-semibold text-muted">
+                        {fig.lifespan}
+                      </span>
+                    </div>
 
-                  <div className="mt-3 flex flex-wrap gap-3 text-xs text-muted">
-                    <span className="inline-flex items-center gap-1">
-                      <MapPin className="h-3.5 w-3.5 text-brass" />
-                      {fig.region}
-                    </span>
-                    <span>·</span>
-                    <span>{fig.branch}</span>
-                  </div>
-
-                  <p className="mt-4 text-sm leading-relaxed text-charcoal">
-                    {fig.biography}
-                  </p>
-
-                  <div className="mt-5">
-                    <p className="flex items-center gap-1.5 text-xs font-semibold tracking-wider text-indigo-ink uppercase">
-                      <Award className="h-3.5 w-3.5 text-brass" />
-                      <span>Key Historical Milestones</span>
+                    <p className="mt-1 text-sm font-semibold text-terracotta">
+                      {fig.roleTitle}
                     </p>
-                    <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-muted">
-                      {fig.keyMilestones.map((m, idx) => (
-                        <li key={idx} className="flex items-start gap-2">
-                          <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brass" />
-                          <span>{m}</span>
-                        </li>
+
+                    <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted">
+                      {fig.regions.map((reg) => (
+                        <span
+                          key={reg}
+                          className="inline-flex items-center gap-1 rounded-full bg-sand px-2.5 py-0.5 font-medium text-indigo-ink"
+                        >
+                          <MapPin className="h-3 w-3 text-terracotta" />
+                          {reg}
+                        </span>
                       ))}
-                    </ul>
+                      <span className="text-xs text-muted">· {fig.branch}</span>
+                    </div>
+
+                    <p className="mt-4 text-sm leading-relaxed text-charcoal">
+                      {fig.biography}
+                      {fig.citationNums?.map((num) => (
+                        <InlineCite key={num} num={num} />
+                      ))}
+                    </p>
+
+                    <div className="mt-5">
+                      <p className="flex items-center gap-1.5 text-xs font-semibold tracking-wider text-indigo-ink uppercase">
+                        <Award className="h-3.5 w-3.5 text-brass" />
+                        <span>Key Historical Milestones</span>
+                      </p>
+                      <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-muted">
+                        {fig.keyMilestones.map((m, idx) => (
+                          <li key={idx} className="flex items-start gap-2">
+                            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brass" />
+                            <span>{m}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   </div>
                 </div>
 
-                <div className="mt-6 rounded-xl border border-archival-border bg-parchment p-3.5 text-[11px] text-muted">
+                <div className="mx-6 mb-6 rounded-xl border border-archival-border bg-parchment p-3.5 text-[11px] text-muted">
                   <p>
                     <strong className="text-indigo-ink">
                       Ancestral Origin:
@@ -241,6 +308,8 @@ export default function NotablePage() {
           </div>
         )}
       </section>
+
+      <SourcesBibliography references={refs} />
 
       {/* Suggest a Notable Figure Modal */}
       {suggestOpen && (
@@ -317,7 +386,7 @@ export default function NotablePage() {
                     <label className="block text-xs font-semibold text-indigo-ink">
                       Field
                     </label>
-                    <select className="mt-1 w-full rounded-xl border border-archival-border-strong bg-parchment px-3 py-2 text-sm focus:border-brass focus:outline-none">
+                    <select className="mt-1 w-full rounded-xl border border-archival-border-strong bg-parchment px-3.5 py-2 text-sm focus:border-brass focus:outline-none">
                       {NOTABLE_FIELDS.map((f) => (
                         <option key={f} value={f}>
                           {f}

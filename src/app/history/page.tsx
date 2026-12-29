@@ -11,11 +11,19 @@ import {
   MapPin,
 } from "lucide-react";
 import { TIMELINE_ERAS } from "@/data/timeline";
+import { ArchivalPhoto } from "@/components/ArchivalPhoto";
+import { ARCHIVAL_QUOTES, getReferencesByIds } from "@/data/citations";
+import {
+  ArchivalBlockquote,
+  InlineCite,
+  SourcesBibliography,
+} from "@/components/CitationsSection";
 
 export default function HistoryPage() {
   const [expandedIds, setExpandedIds] = useState<string[]>([
     "antiquity",
     "sultanate-transition",
+    "mughal-surat",
     "colonial-expansion",
   ]);
 
@@ -27,6 +35,16 @@ export default function HistoryPage() {
 
   const expandAll = () => setExpandedIds(TIMELINE_ERAS.map((e) => e.id));
   const collapseAll = () => setExpandedIds([]);
+
+  const refs = getReferencesByIds([
+    "mirat-i-ahmadi",
+    "bombay-gazetteer-1899",
+    "misra-1964",
+    "das-gupta-1979",
+    "periplus",
+    "kathrada-memoirs",
+    "vahed-indian-ocean",
+  ]);
 
   return (
     <div className="pb-16">
@@ -42,9 +60,12 @@ export default function HistoryPage() {
           </h1>
           <p className="mt-4 max-w-3xl text-base leading-relaxed text-muted">
             Trace the unbroken arc from the Greco-Roman trade emporium of{" "}
-            <em>Barygaza</em> (Bharuch) through the Gujarat Sultanate, Mughal
-            Surat (<em>Bab-ul-Makkah</em>), colonial Indian Ocean steamship
-            diasporas, and 20th-century migrations.
+            <em>Barygaza</em> (Bharuch)
+            <InlineCite num={5} /> through the Gujarat Sultanate
+            <InlineCite num={1} />
+            <InlineCite num={3} />, Mughal Surat (<em>Bab-ul-Makkah</em>)
+            <InlineCite num={4} />, colonial Indian Ocean steamship diasporas,
+            and 20th-century migrations.
           </p>
 
           {/* Quick Era Jump Bar + Expand Controls */}
@@ -86,8 +107,16 @@ export default function HistoryPage() {
         </div>
       </section>
 
+      {/* Featured Historical Quotes */}
+      <section className="mx-auto max-w-5xl px-4 pt-10 sm:px-6 lg:px-8">
+        <div className="grid gap-5 md:grid-cols-2">
+          <ArchivalBlockquote quote={ARCHIVAL_QUOTES["misra-jaafari"]} />
+          <ArchivalBlockquote quote={ARCHIVAL_QUOTES["das-gupta-ghafur"]} />
+        </div>
+      </section>
+
       {/* Vertical Editorial Timeline */}
-      <section className="mx-auto max-w-5xl px-4 py-14 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="relative border-s-2 border-brass/40 ps-6 sm:ps-10">
           {TIMELINE_ERAS.map((era, idx) => {
             const isOpen = expandedIds.includes(era.id);
@@ -102,10 +131,10 @@ export default function HistoryPage() {
               <motion.article
                 key={era.id}
                 id={era.id}
-                initial={{ opacity: 0, y: 16 }}
+                initial={{ opacity: 0, y: 12 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.4, delay: idx * 0.04 }}
+                viewport={{ once: true, amount: 0.08 }}
+                transition={{ duration: 0.35, delay: idx * 0.03 }}
                 className="relative mb-10 last:mb-0"
               >
                 {/* Timeline Node */}
@@ -137,6 +166,9 @@ export default function HistoryPage() {
                       </p>
                       <p className="mt-3 text-sm leading-relaxed text-charcoal sm:text-base">
                         {era.summary}
+                        {era.citationNums.map((num) => (
+                          <InlineCite key={num} num={num} />
+                        ))}
                       </p>
                     </div>
                     <ChevronDown
@@ -148,28 +180,46 @@ export default function HistoryPage() {
 
                   {isOpen && (
                     <div className="border-t border-archival-border bg-parchment/60 px-6 py-6">
-                      <ul className="space-y-3 text-sm leading-relaxed text-charcoal">
-                        {era.details.map((detail, i) => (
-                          <li key={i} className="flex items-start gap-2.5">
-                            <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-brass" />
-                            <span>{detail}</span>
-                          </li>
-                        ))}
-                      </ul>
-
-                      {/* Primary-Source Context Note */}
-                      <div className="mt-6 rounded-xl border border-brass/30 bg-alabaster p-4">
-                        <div className="flex items-center gap-2 text-xs font-semibold tracking-wider text-brass uppercase">
-                          <BookMarked className="h-4 w-4" />
-                          <span>Primary-Source &amp; Archival Context</span>
+                      <div className="grid gap-6 md:grid-cols-12">
+                        <div className="md:col-span-5">
+                          <div className="overflow-hidden rounded-xl border border-archival-border">
+                            <ArchivalPhoto
+                              src={era.photoUrl}
+                              alt={era.title}
+                              caption={era.photoCaption}
+                              credit={era.photoCredit}
+                              license={era.photoLicense}
+                              monogram={`E${idx + 1}`}
+                              aspectClass="aspect-[4/3]"
+                            />
+                          </div>
                         </div>
-                        <p className="mt-2 text-xs leading-relaxed text-muted sm:text-sm">
-                          {era.primarySourceContext}
-                        </p>
+
+                        <div className="md:col-span-7">
+                          <ul className="space-y-3 text-sm leading-relaxed text-charcoal">
+                            {era.details.map((detail, i) => (
+                              <li key={i} className="flex items-start gap-2.5">
+                                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-brass" />
+                                <span>{detail}</span>
+                              </li>
+                            ))}
+                          </ul>
+
+                          {/* Primary-Source Context Note */}
+                          <div className="mt-5 rounded-xl border border-brass/30 bg-alabaster p-4">
+                            <div className="flex items-center gap-2 text-xs font-semibold tracking-wider text-brass uppercase">
+                              <BookMarked className="h-4 w-4" />
+                              <span>Primary-Source &amp; Archival Context</span>
+                            </div>
+                            <p className="mt-2 text-xs leading-relaxed text-muted sm:text-sm">
+                              {era.primarySourceContext}
+                            </p>
+                          </div>
+                        </div>
                       </div>
 
                       {/* Key Locations */}
-                      <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
+                      <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-archival-border pt-4">
                         <div className="flex flex-wrap items-center gap-2">
                           <MapPin className="h-4 w-4 text-terracotta" />
                           {era.keyLocations.map((loc) => (
@@ -198,6 +248,13 @@ export default function HistoryPage() {
           })}
         </div>
       </section>
+
+      {/* Primary Chronicle Excerpt + Bibliography */}
+      <section className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        <ArchivalBlockquote quote={ARCHIVAL_QUOTES["mirat-sultanate"]} />
+      </section>
+
+      <SourcesBibliography references={refs} />
     </div>
   );
 }

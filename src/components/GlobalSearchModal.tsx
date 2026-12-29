@@ -104,7 +104,7 @@ export function GlobalSearchModal({ open, onClose }: GlobalSearchModalProps) {
       ...NOTABLE_FIGURES.map((n) => ({
         id: `notable-${n.id}`,
         title: `${n.name} (${n.lifespan})`,
-        subtitle: `${n.roleTitle} · ${n.region}`,
+        subtitle: `${n.roleTitle} · ${n.regions.join(", ")}`,
         category: "Notable Figure",
         href: `/notable#${n.id}`,
         icon: "notable" as const,

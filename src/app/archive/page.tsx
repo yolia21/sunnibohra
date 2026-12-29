@@ -136,15 +136,6 @@ function ArchiveContent() {
       shortDescription: formDescription.trim().slice(0, 180),
       historicalContext: formDescription.trim(),
       relatedTimelineEraId: "modern-global",
-      plateMotif:
-        formCategory === "Oral Histories"
-          ? "audio"
-          : formCategory === "Trade Ledgers (Chopdas)"
-            ? "ledger"
-            : formCategory === "Architecture & Masjids"
-              ? "arch"
-              : "portrait",
-      plateAccent: "#B8860B",
       communitySubmitted: true,
       submittedBy: formSubmitter.trim() || "Community Contributor",
       imageDataUrl: formImagePreview,
