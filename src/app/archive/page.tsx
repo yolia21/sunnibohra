@@ -39,7 +39,12 @@ function ArchiveContent() {
 
   // Contribute Modal State
   const [contributeOpen, setContributeOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
+  const [emailDelivered, setEmailDelivered] = useState(false);
+  const [lastMailtoHref, setLastMailtoHref] = useState(
+    "mailto:yusufolia21@gmail.com"
+  );
   const [formTitle, setFormTitle] = useState("");
   const [formCategory, setFormCategory] = useState<ArtifactCategory>(
     "Historic Photographs"
@@ -50,6 +55,7 @@ function ArchiveContent() {
   const [formBranch, setFormBranch] = useState(SUNNI_BOHRA_BRANCHES[0].name);
   const [formSubmitter, setFormSubmitter] = useState("");
   const [formDescription, setFormDescription] = useState("");
+  const [formFile, setFormFile] = useState<File | null>(null);
   const [formImagePreview, setFormImagePreview] = useState<string | undefined>(
     undefined
   );
@@ -104,19 +110,30 @@ function ArchiveContent() {
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === "string") {
-        setFormImagePreview(reader.result);
-      }
-    };
-    reader.readAsDataURL(file);
+    if (!file) {
+      setFormFile(null);
+      setFormImagePreview(undefined);
+      return;
+    }
+    setFormFile(file);
+    if (file.type.startsWith("image/")) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === "string") {
+          setFormImagePreview(reader.result);
+        }
+      };
+      reader.readAsDataURL(file);
+    } else {
+      setFormImagePreview(undefined);
+    }
   };
 
-  const handleContributeSubmit = (e: React.FormEvent) => {
+  const handleContributeSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formTitle.trim() || !formDescription.trim()) return;
+    if (!formTitle.trim() || !formDescription.trim() || isSubmitting) return;
+
+    setIsSubmitting(true);
 
     const parsedYear = parseInt(formYear, 10) || 1950;
     const newArtifact: HeritageArtifact = {
@@ -129,8 +146,8 @@ function ArchiveContent() {
       provenanceVillage: formVillage.trim() || "Gujarat Heartland",
       currentRegion: formCountry.trim() || "Global Diaspora",
       branch: formBranch,
-      material: formImagePreview
-        ? "Digitized Community Family Photograph / Scan"
+      material: formFile
+        ? `Community Uploaded File (${formFile.name})`
         : "Community Oral / Written Submission",
       dimensionsOrFormat: "Community Contributed Digital Record",
       shortDescription: formDescription.trim().slice(0, 180),
@@ -140,6 +157,53 @@ function ArchiveContent() {
       submittedBy: formSubmitter.trim() || "Community Contributor",
       imageDataUrl: formImagePreview,
     };
+
+    const mailSubject = encodeURIComponent(
+      `[Sunni Bohra Archive Submission] ${newArtifact.title} (${newArtifact.category})`
+    );
+    const mailBody = encodeURIComponent(
+      `Title: ${newArtifact.title}\nCategory: ${newArtifact.category}\nEra / Year: ${newArtifact.dateDisplay}\nAncestral Village: ${newArtifact.provenanceVillage}\nCurrent Region: ${newArtifact.currentRegion}\nBranch: ${newArtifact.branch}\nSubmitted By: ${newArtifact.submittedBy}\nAttached File: ${formFile ? formFile.name : "None"}\n\nHistorical Story & Description:\n${newArtifact.historicalContext}`
+    );
+    setLastMailtoHref(
+      `mailto:yusufolia21@gmail.com?subject=${mailSubject}&body=${mailBody}`
+    );
+
+    // Send submission + optional file attachment directly to yusufolia21@gmail.com via FormSubmit
+    let delivered = false;
+    try {
+      const payload = new FormData();
+      payload.append(
+        "_subject",
+        `[Sunni Bohra Archive] ${newArtifact.title} (${newArtifact.category})`
+      );
+      payload.append("_template", "table");
+      payload.append("_captcha", "false");
+      payload.append("Title", newArtifact.title);
+      payload.append("Category", newArtifact.category);
+      payload.append("Era_Year", newArtifact.dateDisplay);
+      payload.append("Ancestral_Village", newArtifact.provenanceVillage);
+      payload.append("Current_Region", newArtifact.currentRegion);
+      payload.append("Regional_Branch", newArtifact.branch);
+      payload.append("Submitted_By", newArtifact.submittedBy ?? "Community Contributor");
+      payload.append("Description", newArtifact.historicalContext);
+      if (formFile) {
+        payload.append("attachment", formFile, formFile.name);
+      }
+
+      const res = await fetch(
+        "https://formsubmit.co/ajax/yusufolia21@gmail.com",
+        {
+          method: "POST",
+          body: payload,
+          headers: { Accept: "application/json" },
+        }
+      );
+      delivered = res.ok;
+    } catch {
+      delivered = false;
+    }
+
+    setEmailDelivered(delivered);
 
     setArtifacts((prev) => {
       const updated = [newArtifact, ...prev];
@@ -155,6 +219,7 @@ function ArchiveContent() {
       return updated;
     });
 
+    setIsSubmitting(false);
     setSubmitSuccess(true);
     setFormTitle("");
     setFormYear("");
@@ -162,14 +227,8 @@ function ArchiveContent() {
     setFormCountry("");
     setFormSubmitter("");
     setFormDescription("");
+    setFormFile(null);
     setFormImagePreview(undefined);
-
-    setTimeout(() => {
-      setSubmitSuccess(false);
-      setContributeOpen(false);
-      setZoomed(false);
-      setSelectedArtifact(newArtifact);
-    }, 900);
   };
 
   return (
@@ -556,15 +615,36 @@ function ArchiveContent() {
             </div>
 
             {submitSuccess ? (
-              <div className="p-12 text-center">
+              <div className="p-10 text-center">
                 <CheckCircle2 className="mx-auto h-12 w-12 text-brass" />
                 <h3 className="mt-3 font-serif text-2xl font-bold text-indigo-ink">
-                  Artifact Added to the Live Archive
+                  {emailDelivered
+                    ? "Submission Sent to Archive Curators"
+                    : "Added to Local Archive Preview"}
                 </h3>
-                <p className="mt-2 text-sm text-muted">
-                  Thank you for preserving Sunni Bohra heritage. Your entry now
-                  appears with a &ldquo;Community Submitted&rdquo; badge.
+                <p className="mt-2 text-sm leading-relaxed text-muted">
+                  {emailDelivered
+                    ? "Your document and details have been forwarded to yusufolia21@gmail.com for editorial review and added to your local archive view with a Community Submitted badge."
+                    : "Your entry has been added to your local archive preview. Click below to open your email client and send it directly to yusufolia21@gmail.com."}
                 </p>
+                <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                  <a
+                    href={lastMailtoHref}
+                    className="inline-flex items-center gap-2 rounded-full border border-brass bg-parchment px-5 py-2 text-xs font-semibold text-indigo-ink transition hover:bg-sand"
+                  >
+                    <span>Email yusufolia21@gmail.com</span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSubmitSuccess(false);
+                      setContributeOpen(false);
+                    }}
+                    className="rounded-full bg-indigo-ink px-5 py-2 text-xs font-semibold text-alabaster hover:bg-terracotta"
+                  >
+                    Return to Archive
+                  </button>
+                </div>
               </div>
             ) : (
               <form onSubmit={handleContributeSubmit} className="space-y-4 p-6">
@@ -694,14 +774,19 @@ function ArchiveContent() {
 
                 <div>
                   <label className="block text-xs font-semibold text-indigo-ink">
-                    Upload Photograph / Document Scan (Optional)
+                    Upload Photograph or Document Scan (Image or PDF, up to 5 MB)
                   </label>
                   <input
                     type="file"
-                    accept="image/*"
+                    accept="image/*,.pdf"
                     onChange={handleImageChange}
                     className="mt-1 block w-full text-xs text-muted file:me-3 file:rounded-full file:border-0 file:bg-indigo-ink file:px-4 file:py-2 file:text-xs file:font-semibold file:text-alabaster hover:file:bg-terracotta"
                   />
+                  {formFile && !formImagePreview && (
+                    <p className="mt-2 text-xs font-medium text-indigo-ink">
+                      Attached document: {formFile.name}
+                    </p>
+                  )}
                   {formImagePreview && (
                     <div className="mt-3 overflow-hidden rounded-xl border border-archival-border">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -712,6 +797,13 @@ function ArchiveContent() {
                       />
                     </div>
                   )}
+                  <p className="mt-2 text-[11px] text-muted">
+                    Submissions are routed directly to{" "}
+                    <strong className="text-indigo-ink">
+                      yusufolia21@gmail.com
+                    </strong>{" "}
+                    for archival verification.
+                  </p>
                 </div>
 
                 <div className="flex items-center justify-end gap-3 border-t border-archival-border pt-4">
@@ -724,10 +816,15 @@ function ArchiveContent() {
                   </button>
                   <button
                     type="submit"
-                    className="inline-flex items-center gap-2 rounded-full bg-brass px-6 py-2.5 text-sm font-semibold text-alabaster transition hover:bg-brass-bright"
+                    disabled={isSubmitting}
+                    className="inline-flex items-center gap-2 rounded-full bg-brass px-6 py-2.5 text-sm font-semibold text-alabaster transition hover:bg-brass-bright disabled:opacity-60"
                   >
                     <Upload className="h-4 w-4" />
-                    <span>Submit to Archive</span>
+                    <span>
+                      {isSubmitting
+                        ? "Sending to yusufolia21@gmail.com..."
+                        : "Submit to Archive"}
+                    </span>
                   </button>
                 </div>
               </form>

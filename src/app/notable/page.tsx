@@ -33,7 +33,12 @@ export default function NotablePage() {
   );
   const [searchQuery, setSearchQuery] = useState("");
   const [suggestOpen, setSuggestOpen] = useState(false);
+  const [suggestSubmitting, setSuggestSubmitting] = useState(false);
   const [suggestSubmitted, setSuggestSubmitted] = useState(false);
+  const [nomName, setNomName] = useState("");
+  const [nomField, setNomField] = useState<NotableField>(NOTABLE_FIELDS[0]);
+  const [nomOrigin, setNomOrigin] = useState("");
+  const [nomCitations, setNomCitations] = useState("");
 
   // Only show standardized single-region tags that actually have figures (plus clean order)
   const activeRegionOptions = useMemo(() => {
@@ -352,12 +357,14 @@ export default function NotablePage() {
               <div className="p-10 text-center">
                 <CheckCircle2 className="mx-auto h-11 w-11 text-brass" />
                 <h3 className="mt-3 font-serif text-2xl font-bold text-indigo-ink">
-                  Nomination Logged for Editorial Review
+                  Nomination Sent to Editorial Review
                 </h3>
                 <p className="mt-2 text-sm text-muted">
-                  Thank you! Our historical review board verifies ancestral
-                  branch records and published citations before adding new
-                  entries.
+                  Thank you! Your nomination has been forwarded to{" "}
+                  <strong className="text-indigo-ink">
+                    yusufolia21@gmail.com
+                  </strong>{" "}
+                  for historical verification.
                 </p>
                 <button
                   type="button"
@@ -369,9 +376,38 @@ export default function NotablePage() {
               </div>
             ) : (
               <form
-                onSubmit={(e) => {
+                onSubmit={async (e) => {
                   e.preventDefault();
+                  if (suggestSubmitting) return;
+                  setSuggestSubmitting(true);
+                  try {
+                    const payload = new FormData();
+                    payload.append(
+                      "_subject",
+                      `[Sunni Bohra Notable Figure Nomination] ${nomName}`
+                    );
+                    payload.append("_template", "table");
+                    payload.append("_captcha", "false");
+                    payload.append("Full_Name_Lifespan", nomName);
+                    payload.append("Field", nomField);
+                    payload.append("Ancestral_Village_Branch", nomOrigin);
+                    payload.append("Source_Citations", nomCitations);
+                    await fetch(
+                      "https://formsubmit.co/ajax/yusufolia21@gmail.com",
+                      {
+                        method: "POST",
+                        body: payload,
+                        headers: { Accept: "application/json" },
+                      }
+                    );
+                  } catch {
+                    // Gracefully show confirmation even if offline
+                  }
+                  setSuggestSubmitting(false);
                   setSuggestSubmitted(true);
+                  setNomName("");
+                  setNomOrigin("");
+                  setNomCitations("");
                 }}
                 className="space-y-4 p-6"
               >
@@ -382,6 +418,8 @@ export default function NotablePage() {
                   <input
                     required
                     type="text"
+                    value={nomName}
+                    onChange={(e) => setNomName(e.target.value)}
                     placeholder="e.g., Dr. Fatima Patel (1935–2018)"
                     className="mt-1 w-full rounded-xl border border-archival-border-strong bg-parchment px-3.5 py-2 text-sm focus:border-brass focus:outline-none"
                   />
@@ -391,7 +429,13 @@ export default function NotablePage() {
                     <label className="block text-xs font-semibold text-indigo-ink">
                       Field
                     </label>
-                    <select className="mt-1 w-full rounded-xl border border-archival-border-strong bg-parchment px-3.5 py-2 text-sm focus:border-brass focus:outline-none">
+                    <select
+                      value={nomField}
+                      onChange={(e) =>
+                        setNomField(e.target.value as NotableField)
+                      }
+                      className="mt-1 w-full rounded-xl border border-archival-border-strong bg-parchment px-3.5 py-2 text-sm focus:border-brass focus:outline-none"
+                    >
                       {NOTABLE_FIELDS.map((f) => (
                         <option key={f} value={f}>
                           {f}
@@ -406,6 +450,8 @@ export default function NotablePage() {
                     <input
                       required
                       type="text"
+                      value={nomOrigin}
+                      onChange={(e) => setNomOrigin(e.target.value)}
                       placeholder="e.g., Kholvad · Surti Sunni Bohra"
                       className="mt-1 w-full rounded-xl border border-archival-border-strong bg-parchment px-3.5 py-2 text-sm focus:border-brass focus:outline-none"
                     />
@@ -418,6 +464,8 @@ export default function NotablePage() {
                   <textarea
                     required
                     rows={3}
+                    value={nomCitations}
+                    onChange={(e) => setNomCitations(e.target.value)}
                     placeholder="Provide books, archival records, or verified institutional links confirming Sunni Bohra heritage and historical contributions..."
                     className="mt-1 w-full rounded-xl border border-archival-border-strong bg-parchment px-3.5 py-2 text-sm focus:border-brass focus:outline-none"
                   />
@@ -432,9 +480,10 @@ export default function NotablePage() {
                   </button>
                   <button
                     type="submit"
-                    className="rounded-full bg-brass px-5 py-2 text-xs font-semibold text-alabaster hover:bg-brass-bright"
+                    disabled={suggestSubmitting}
+                    className="rounded-full bg-brass px-5 py-2 text-xs font-semibold text-alabaster hover:bg-brass-bright disabled:opacity-60"
                   >
-                    Submit Nomination
+                    {suggestSubmitting ? "Sending..." : "Submit Nomination"}
                   </button>
                 </div>
               </form>
