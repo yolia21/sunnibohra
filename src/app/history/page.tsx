@@ -218,7 +218,8 @@ export default function HistoryPage() {
                           {era.keyLocations.map((loc) => (
                             <span
                               key={loc}
-                              className="rounded-md border border-archival-border bg-alabaster px-2.5 py-1 text-xs font-medium text-indigo-ink"
+                              translate="no"
+                              className="notranslate rounded-md border border-archival-border bg-alabaster px-2.5 py-1 text-xs font-medium text-indigo-ink"
                             >
                               {loc}
                             </span>

@@ -310,7 +310,8 @@ export default function HomePage() {
                 {branch.keyVillagesAndTowns.slice(0, 4).map((v) => (
                   <span
                     key={v}
-                    className="rounded-md bg-parchment px-2 py-0.5 text-xs text-charcoal"
+                    translate="no"
+                    className="notranslate rounded-md bg-parchment px-2 py-0.5 text-xs text-charcoal"
                   >
                     {v}
                   </span>

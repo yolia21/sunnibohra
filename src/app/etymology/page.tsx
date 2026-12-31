@@ -256,7 +256,10 @@ export default function EtymologyPage() {
                       key={ex.name}
                       className="rounded-xl border border-archival-border bg-parchment px-3.5 py-2.5"
                     >
-                      <p className="text-sm font-bold text-indigo-ink">
+                      <p
+                        translate="no"
+                        className="notranslate text-sm font-bold text-indigo-ink"
+                      >
                         {ex.name}
                       </p>
                       <p className="text-[10px] font-semibold text-brass">

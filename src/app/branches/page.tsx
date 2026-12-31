@@ -185,7 +185,10 @@ export default function BranchesPage() {
                         <MapPin className="h-4 w-4 text-terracotta" />
                         <span>Heartland Districts</span>
                       </div>
-                      <p className="mt-1.5 text-sm font-medium text-charcoal">
+                      <p
+                        translate="no"
+                        className="notranslate mt-1.5 text-sm font-medium text-charcoal"
+                      >
                         {branch.heartlandDistricts.join(" · ")}
                       </p>
 
@@ -197,7 +200,8 @@ export default function BranchesPage() {
                           {branch.keyVillagesAndTowns.map((village) => (
                             <span
                               key={village}
-                              className="rounded-md border border-archival-border bg-alabaster px-2.5 py-1 text-xs font-medium text-indigo-ink"
+                              translate="no"
+                              className="notranslate rounded-md border border-archival-border bg-alabaster px-2.5 py-1 text-xs font-medium text-indigo-ink"
                             >
                               {village}
                             </span>

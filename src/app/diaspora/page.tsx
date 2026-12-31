@@ -204,7 +204,8 @@ function DiasporaContent() {
                     {selectedHub.keyCities.map((city) => (
                       <span
                         key={city}
-                        className="rounded-md border border-archival-border bg-parchment px-2.5 py-1 text-xs font-medium text-charcoal"
+                        translate="no"
+                        className="notranslate rounded-md border border-archival-border bg-parchment px-2.5 py-1 text-xs font-medium text-charcoal"
                       >
                         {city}
                       </span>
