@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, Search, X } from "lucide-react";
@@ -43,33 +44,15 @@ export function Navbar() {
             href="/"
             className="group flex shrink-0 items-center gap-3 focus:outline-none"
           >
-            <div className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-brass/50 bg-indigo-ink text-alabaster shadow-xs transition group-hover:border-brass-bright">
-              {/* Stylized Gujarati Jharokha Arch + Compass Star Emblem */}
-              <svg
-                viewBox="0 0 36 36"
-                className="h-7 w-7"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="M7 30V16C7 10.5 13 7 18 4.5C23 7 29 10.5 29 16V30"
-                  stroke="#C59B27"
-                  strokeWidth="1.6"
-                />
-                <path
-                  d="M11 30V18C11 14 14.5 11.5 18 9.5C21.5 11.5 25 14 25 18V30"
-                  stroke="#FDFBF7"
-                  strokeWidth="1.2"
-                  strokeOpacity="0.8"
-                />
-                <circle cx="18" cy="19" r="2.6" fill="#C59B27" />
-                <path
-                  d="M18 13.5V15.5M18 22.5V24.5M12.5 19H14.5M21.5 19H23.5"
-                  stroke="#C59B27"
-                  strokeWidth="1.2"
-                  strokeLinecap="round"
-                />
-              </svg>
+            <div className="relative flex h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-white shadow-xs ring-1 ring-brass/45 transition group-hover:ring-brass-bright">
+              <Image
+                src="/logo.png"
+                alt="The International Sunni Bohra Heritage Portal Seal"
+                width={44}
+                height={44}
+                priority
+                className="h-full w-full rounded-full object-contain"
+              />
             </div>
             <div className="hidden sm:block">
               <p className="font-serif text-lg leading-tight font-bold tracking-tight text-indigo-ink">

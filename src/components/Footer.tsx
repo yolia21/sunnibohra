@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, BookOpenCheck, Upload } from "lucide-react";
 import { SUPPORTED_LANGUAGES } from "@/lib/i18n";
@@ -15,12 +16,25 @@ export function Footer() {
         <div className="grid gap-10 md:grid-cols-12">
           {/* Mission & Archival Methodology */}
           <div className="md:col-span-5">
-            <p className="text-xs font-semibold tracking-widest text-brass-bright uppercase">
-              International Digital Archive &amp; Encyclopedia
-            </p>
-            <h2 className="mt-2 font-serif text-2xl font-semibold text-alabaster">
-              The International Sunni Bohra Heritage Portal
-            </h2>
+            <div className="flex items-center gap-3.5">
+              <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full bg-white shadow-sm ring-1 ring-brass-bright/60">
+                <Image
+                  src="/logo.png"
+                  alt="The International Sunni Bohra Heritage Portal Seal"
+                  width={48}
+                  height={48}
+                  className="h-full w-full rounded-full object-contain"
+                />
+              </div>
+              <div>
+                <p className="text-[11px] font-semibold tracking-widest text-brass-bright uppercase">
+                  International Digital Archive &amp; Encyclopedia
+                </p>
+                <h2 className="mt-0.5 font-serif text-xl font-semibold text-alabaster sm:text-2xl">
+                  The International Sunni Bohra Heritage Portal
+                </h2>
+              </div>
+            </div>
             <p className="mt-3 text-sm leading-relaxed text-alabaster/80">
               Dedicated to preserving the shared history, regional diversity,
               linguistic richness, and global Indian Ocean diaspora of the Sunni
