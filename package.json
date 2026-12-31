@@ -18,6 +18,7 @@
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "resend": "^6.51.3",
     "topojson-client": "^3.1.0",
     "world-atlas": "^2.0.2"
   },

@@ -474,24 +474,6 @@ export default function NotablePage() {
                       return;
                     }
 
-                    const payload = new FormData();
-                    payload.append(
-                      "_subject",
-                      `[Sunni Bohra Notable Figure Pending Review] ${nomName}`
-                    );
-                    payload.append("_template", "table");
-                    payload.append("_captcha", "false");
-                    payload.append("Full_Name_Lifespan", nomName);
-                    payload.append("Field", nomField);
-                    payload.append("Region", nomRegion);
-                    payload.append("Ancestral_Village_Branch", nomOrigin);
-                    payload.append("Source_Citations", nomCitations);
-                    fetch("https://formsubmit.co/ajax/yusufolia21@gmail.com", {
-                      method: "POST",
-                      body: payload,
-                      headers: { Accept: "application/json" },
-                    }).catch(() => undefined);
-
                     setSuggestSubmitting(false);
                     setSuggestSubmitted(true);
                     setNomName("");

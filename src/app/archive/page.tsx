@@ -70,10 +70,6 @@ function ArchiveContent() {
   const [contributeOpen, setContributeOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
-  const [emailDelivered, setEmailDelivered] = useState(false);
-  const [lastMailtoHref, setLastMailtoHref] = useState(
-    "mailto:yusufolia21@gmail.com"
-  );
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [formTitle, setFormTitle] = useState("");
   const [formCategory, setFormCategory] = useState<ArtifactCategory>(
@@ -196,18 +192,8 @@ function ArchiveContent() {
     const cleanSubmitter = formSubmitter.trim() || "Community Contributor";
     const cleanDesc = formDescription.trim();
 
-    const mailSubject = encodeURIComponent(
-      `[Sunni Bohra Archive Submission] ${cleanTitle} (${formCategory})`
-    );
-    const mailBody = encodeURIComponent(
-      `Title: ${cleanTitle}\nCategory: ${formCategory}\nEra / Year: ${cleanDate}\nAncestral Village: ${cleanVillage}\nCurrent Region: ${cleanRegion}\nBranch: ${formBranch}\nSubmitted By: ${cleanSubmitter}\nAttached File: ${formFile ? formFile.name : "None"}\n\nHistorical Story & Description:\n${cleanDesc}`
-    );
-    setLastMailtoHref(
-      `mailto:yusufolia21@gmail.com?subject=${mailSubject}&body=${mailBody}`
-    );
-
     try {
-      // 1. Save to server-side Moderation Queue with status: 'pending'
+      // Save to server-side Moderation Queue with status: 'pending' (server handles curator notification)
       const queueRes = await fetch("/api/submissions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -241,37 +227,6 @@ function ArchiveContent() {
         return;
       }
 
-      // 2. Notify curator email asynchronously (non-blocking so UI confirms immediately)
-      const mailPayload = new FormData();
-      mailPayload.append(
-        "_subject",
-        `[Sunni Bohra Archive Pending Review] ${cleanTitle} (${formCategory})`
-      );
-      mailPayload.append("_template", "table");
-      mailPayload.append("_captcha", "false");
-      mailPayload.append("Title", cleanTitle);
-      mailPayload.append("Category", formCategory);
-      mailPayload.append("Era_Year", cleanDate);
-      mailPayload.append("Ancestral_Village", cleanVillage);
-      mailPayload.append("Current_Region", cleanRegion);
-      mailPayload.append("Regional_Branch", formBranch);
-      mailPayload.append("Submitted_By", cleanSubmitter);
-      mailPayload.append("Description", cleanDesc);
-      if (formFile) {
-        mailPayload.append("attachment", formFile, formFile.name);
-      }
-
-      fetch("https://formsubmit.co/ajax/yusufolia21@gmail.com", {
-        method: "POST",
-        body: mailPayload,
-        headers: { Accept: "application/json" },
-      })
-        .then((r) => {
-          if (r.ok) setEmailDelivered(true);
-        })
-        .catch(() => undefined);
-
-      setEmailDelivered(false);
       setIsSubmitting(false);
       setSubmitSuccess(true);
       setFormTitle("");
@@ -282,6 +237,7 @@ function ArchiveContent() {
       setFormDescription("");
       setFormFile(null);
       setFormImagePreview(undefined);
+      setFileCompressed(false);
     } catch {
       setSubmitError("Network error while submitting. Please try again.");
       setIsSubmitting(false);
@@ -680,24 +636,15 @@ function ArchiveContent() {
                 <p className="mt-2 text-sm leading-relaxed text-muted">
                   Thank you! Your submission has been received and is pending
                   review by the archive curators.
-                  {emailDelivered
-                    ? " A notification has also been sent to yusufolia21@gmail.com."
-                    : ""}
                 </p>
-                <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-                  <a
-                    href={lastMailtoHref}
-                    className="inline-flex items-center gap-2 rounded-full border border-brass bg-parchment px-5 py-2 text-xs font-semibold text-indigo-ink transition hover:bg-sand"
-                  >
-                    <span>Email yusufolia21@gmail.com</span>
-                  </a>
+                <div className="mt-6 flex items-center justify-center">
                   <button
                     type="button"
                     onClick={() => {
                       setSubmitSuccess(false);
                       setContributeOpen(false);
                     }}
-                    className="rounded-full bg-indigo-ink px-5 py-2 text-xs font-semibold text-alabaster hover:bg-terracotta"
+                    className="rounded-full bg-indigo-ink px-6 py-2.5 text-xs font-semibold text-alabaster transition hover:bg-terracotta"
                   >
                     Return to Archive
                   </button>
