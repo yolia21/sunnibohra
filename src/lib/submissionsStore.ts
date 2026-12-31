@@ -1,6 +1,7 @@
 import fs from "fs/promises";
 import path from "path";
 import crypto from "crypto";
+import { createClient, SupabaseClient } from "@supabase/supabase-js";
 import type { ArtifactCategory } from "@/data/artifacts";
 import type { NotableField, StandardRegion } from "@/data/notableFigures";
 
@@ -55,16 +56,37 @@ interface SupabaseRow {
 
 const LOCAL_DATA_DIR = path.join(process.cwd(), ".data");
 const LOCAL_DATA_FILE = path.join(LOCAL_DATA_DIR, "submissions.json");
+const TABLE_NAME = "community_submissions";
 
-function getSupabaseConfig() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim().replace(/\/$/, "");
+function getSupabaseClient(): SupabaseClient | null {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
-  if (url && key) return { url, key };
-  return null;
+  if (!url || !key) return null;
+
+  // @supabase/supabase-js handles both legacy JWT (eyJ...) and new sb_secret_... keys automatically
+  return createClient(url, key, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+    },
+  });
 }
 
 export function getStorageMode(): "supabase" | "local-json" {
-  return getSupabaseConfig() ? "supabase" : "local-json";
+  return getSupabaseClient() ? "supabase" : "local-json";
+}
+
+function formatSupabaseError(
+  operation: string,
+  err: { message?: string; code?: string; hint?: string; details?: string }
+): Error {
+  const parts = [
+    `Supabase ${operation} error`,
+    err.code ? `[${err.code}]` : null,
+    err.message || "Unknown database error",
+    err.hint ? `Hint: ${err.hint}` : null,
+  ].filter(Boolean);
+  return new Error(parts.join(" — "));
 }
 
 function rowToSubmission(row: SupabaseRow): CommunitySubmission {
@@ -98,29 +120,21 @@ export async function listSubmissions(filter?: {
   status?: SubmissionStatus;
   type?: SubmissionType;
 }): Promise<CommunitySubmission[]> {
-  const sb = getSupabaseConfig();
-  if (sb) {
-    const params = new URLSearchParams();
-    params.set("select", "*");
-    params.set("order", "submitted_at.desc");
-    if (filter?.status) params.set("status", `eq.${filter.status}`);
-    if (filter?.type) params.set("type", `eq.${filter.type}`);
+  const supabase = getSupabaseClient();
+  if (supabase) {
+    let query = supabase
+      .from(TABLE_NAME)
+      .select("*")
+      .order("submitted_at", { ascending: false });
 
-    const res = await fetch(
-      `${sb.url}/rest/v1/community_submissions?${params.toString()}`,
-      {
-        headers: {
-          apikey: sb.key,
-          Authorization: `Bearer ${sb.key}`,
-        },
-        cache: "no-store",
-      }
-    );
-    if (!res.ok) {
-      throw new Error(`Supabase list failed: ${res.status}`);
+    if (filter?.status) query = query.eq("status", filter.status);
+    if (filter?.type) query = query.eq("type", filter.type);
+
+    const { data, error } = await query;
+    if (error) {
+      throw formatSupabaseError("select", error);
     }
-    const rows = (await res.json()) as SupabaseRow[];
-    return rows.map(rowToSubmission);
+    return ((data ?? []) as SupabaseRow[]).map(rowToSubmission);
   }
 
   const all = await readLocalStore();
@@ -145,29 +159,24 @@ export async function createSubmission(input: {
     payload: input.payload,
   };
 
-  const sb = getSupabaseConfig();
-  if (sb) {
-    const res = await fetch(`${sb.url}/rest/v1/community_submissions`, {
-      method: "POST",
-      headers: {
-        apikey: sb.key,
-        Authorization: `Bearer ${sb.key}`,
-        "Content-Type": "application/json",
-        Prefer: "return=representation",
-      },
-      body: JSON.stringify({
+  const supabase = getSupabaseClient();
+  if (supabase) {
+    const { data, error } = await supabase
+      .from(TABLE_NAME)
+      .insert({
         id: record.id,
         type: record.type,
         status: record.status,
         submitted_at: record.submittedAt,
         payload: record.payload,
-      }),
-    });
-    if (!res.ok) {
-      throw new Error(`Supabase insert failed: ${res.status}`);
+      })
+      .select("*")
+      .single();
+
+    if (error) {
+      throw formatSupabaseError("insert", error);
     }
-    const rows = (await res.json()) as SupabaseRow[];
-    return rows[0] ? rowToSubmission(rows[0]) : record;
+    return data ? rowToSubmission(data as SupabaseRow) : record;
   }
 
   const all = await readLocalStore();
@@ -185,44 +194,44 @@ export async function updateSubmission(
   }
 ): Promise<CommunitySubmission | null> {
   const reviewedAt = new Date().toISOString();
-  const sb = getSupabaseConfig();
+  const supabase = getSupabaseClient();
 
-  if (sb) {
-    // Fetch existing row first if payload merge is requested
-    const existingList = await listSubmissions();
-    const existing = existingList.find((item) => item.id === id);
-    if (!existing) return null;
+  if (supabase) {
+    const { data: existingData, error: fetchError } = await supabase
+      .from(TABLE_NAME)
+      .select("*")
+      .eq("id", id)
+      .maybeSingle();
 
+    if (fetchError) {
+      throw formatSupabaseError("fetch", fetchError);
+    }
+    if (!existingData) return null;
+
+    const existing = rowToSubmission(existingData as SupabaseRow);
     const mergedPayload = patch.payload
       ? { ...existing.payload, ...patch.payload }
       : existing.payload;
 
-    const res = await fetch(
-      `${sb.url}/rest/v1/community_submissions?id=eq.${encodeURIComponent(id)}`,
-      {
-        method: "PATCH",
-        headers: {
-          apikey: sb.key,
-          Authorization: `Bearer ${sb.key}`,
-          "Content-Type": "application/json",
-          Prefer: "return=representation",
-        },
-        body: JSON.stringify({
-          status: patch.status ?? existing.status,
-          reviewed_at: reviewedAt,
-          reviewer_note:
-            patch.reviewerNote !== undefined
-              ? patch.reviewerNote
-              : existing.reviewerNote ?? null,
-          payload: mergedPayload,
-        }),
-      }
-    );
-    if (!res.ok) {
-      throw new Error(`Supabase update failed: ${res.status}`);
+    const { data, error } = await supabase
+      .from(TABLE_NAME)
+      .update({
+        status: patch.status ?? existing.status,
+        reviewed_at: reviewedAt,
+        reviewer_note:
+          patch.reviewerNote !== undefined
+            ? patch.reviewerNote
+            : existing.reviewerNote ?? null,
+        payload: mergedPayload,
+      })
+      .eq("id", id)
+      .select("*")
+      .single();
+
+    if (error) {
+      throw formatSupabaseError("update", error);
     }
-    const rows = (await res.json()) as SupabaseRow[];
-    return rows[0] ? rowToSubmission(rows[0]) : null;
+    return data ? rowToSubmission(data as SupabaseRow) : null;
   }
 
   const all = await readLocalStore();
@@ -250,19 +259,13 @@ export async function updateSubmission(
 }
 
 export async function deleteSubmission(id: string): Promise<boolean> {
-  const sb = getSupabaseConfig();
-  if (sb) {
-    const res = await fetch(
-      `${sb.url}/rest/v1/community_submissions?id=eq.${encodeURIComponent(id)}`,
-      {
-        method: "DELETE",
-        headers: {
-          apikey: sb.key,
-          Authorization: `Bearer ${sb.key}`,
-        },
-      }
-    );
-    return res.ok;
+  const supabase = getSupabaseClient();
+  if (supabase) {
+    const { error } = await supabase.from(TABLE_NAME).delete().eq("id", id);
+    if (error) {
+      throw formatSupabaseError("delete", error);
+    }
+    return true;
   }
 
   const all = await readLocalStore();

@@ -68,6 +68,7 @@ export default function NotablePage() {
   const [suggestOpen, setSuggestOpen] = useState(false);
   const [suggestSubmitting, setSuggestSubmitting] = useState(false);
   const [suggestSubmitted, setSuggestSubmitted] = useState(false);
+  const [suggestError, setSuggestError] = useState<string | null>(null);
   const [nomName, setNomName] = useState("");
   const [nomField, setNomField] = useState<NotableField>(NOTABLE_FIELDS[0]);
   const [nomRegion, setNomRegion] = useState<StandardRegion>("Gujarat / India");
@@ -437,8 +438,9 @@ export default function NotablePage() {
                   e.preventDefault();
                   if (suggestSubmitting) return;
                   setSuggestSubmitting(true);
+                  setSuggestError(null);
                   try {
-                    await fetch("/api/submissions", {
+                    const queueRes = await fetch("/api/submissions", {
                       method: "POST",
                       headers: { "Content-Type": "application/json" },
                       body: JSON.stringify({
@@ -458,6 +460,20 @@ export default function NotablePage() {
                       }),
                     });
 
+                    if (!queueRes.ok) {
+                      const errData = (await queueRes.json().catch(() => ({}))) as {
+                        error?: string;
+                        details?: string;
+                      };
+                      setSuggestError(
+                        errData.details
+                          ? `${errData.error ?? "Failed to save nomination."} (${errData.details})`
+                          : errData.error ?? "Unable to submit right now."
+                      );
+                      setSuggestSubmitting(false);
+                      return;
+                    }
+
                     const payload = new FormData();
                     payload.append(
                       "_subject",
@@ -475,17 +491,24 @@ export default function NotablePage() {
                       body: payload,
                       headers: { Accept: "application/json" },
                     }).catch(() => undefined);
+
+                    setSuggestSubmitting(false);
+                    setSuggestSubmitted(true);
+                    setNomName("");
+                    setNomOrigin("");
+                    setNomCitations("");
                   } catch {
-                    // Gracefully show confirmation
+                    setSuggestError("Network error while submitting. Please try again.");
+                    setSuggestSubmitting(false);
                   }
-                  setSuggestSubmitting(false);
-                  setSuggestSubmitted(true);
-                  setNomName("");
-                  setNomOrigin("");
-                  setNomCitations("");
                 }}
                 className="space-y-4 p-6"
               >
+                {suggestError && (
+                  <div className="rounded-xl border border-terracotta/40 bg-terracotta/10 px-4 py-2.5 text-xs font-medium text-terracotta">
+                    {suggestError}
+                  </div>
+                )}
                 <div>
                   <label className="block text-xs font-semibold text-indigo-ink">
                     Full Name &amp; Lifespan *

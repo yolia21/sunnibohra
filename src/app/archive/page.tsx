@@ -26,6 +26,7 @@ import type {
   ArchiveSubmissionPayload,
   CommunitySubmission,
 } from "@/lib/submissionsStore";
+import { processUploadFile } from "@/lib/compressImage";
 
 function submissionToArtifact(sub: CommunitySubmission): HeritageArtifact {
   const p = sub.payload as ArchiveSubmissionPayload;
@@ -88,6 +89,8 @@ function ArchiveContent() {
   const [formImagePreview, setFormImagePreview] = useState<string | undefined>(
     undefined
   );
+  const [fileCompressed, setFileCompressed] = useState(false);
+  const [fileProcessing, setFileProcessing] = useState(false);
 
   // Load curator-approved community submissions from the Moderation Queue API
   useEffect(() => {
@@ -149,24 +152,33 @@ function ArchiveContent() {
     });
   }, [artifacts, categoryFilter, branchFilter, searchQuery]);
 
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    setSubmitError(null);
+    setFileCompressed(false);
     if (!file) {
       setFormFile(null);
       setFormImagePreview(undefined);
       return;
     }
-    setFormFile(file);
-    if (file.type.startsWith("image/")) {
-      const reader = new FileReader();
-      reader.onload = () => {
-        if (typeof reader.result === "string") {
-          setFormImagePreview(reader.result);
-        }
-      };
-      reader.readAsDataURL(file);
-    } else {
+
+    setFileProcessing(true);
+    try {
+      const processed = await processUploadFile(file);
+      setFormFile(processed.file);
+      setFormImagePreview(processed.dataUrl);
+      setFileCompressed(processed.compressed);
+    } catch (err) {
+      setFormFile(null);
       setFormImagePreview(undefined);
+      e.target.value = "";
+      setSubmitError(
+        err instanceof Error
+          ? err.message
+          : "Image is too large. Please upload a photo under 3 MB."
+      );
+    } finally {
+      setFileProcessing(false);
     }
   };
 
@@ -219,10 +231,12 @@ function ArchiveContent() {
       if (!queueRes.ok) {
         const errData = (await queueRes.json().catch(() => ({}))) as {
           error?: string;
+          details?: string;
         };
-        setSubmitError(
-          errData.error ?? "Unable to submit right now. Please try again."
-        );
+        const msg = errData.details
+          ? `${errData.error ?? "Failed to save submission."} (${errData.details})`
+          : errData.error ?? "Unable to submit right now. Please try again.";
+        setSubmitError(msg);
         setIsSubmitting(false);
         return;
       }
@@ -822,14 +836,28 @@ function ArchiveContent() {
 
                 <div>
                   <label className="block text-xs font-semibold text-indigo-ink">
-                    Upload Photograph or Document Scan (Image or PDF, up to 5 MB)
+                    Upload Photograph or Document Scan (Optional)
                   </label>
                   <input
                     type="file"
-                    accept="image/*,.pdf"
+                    accept="image/jpeg,image/png,image/webp,image/*,.pdf"
                     onChange={handleImageChange}
                     className="mt-1 block w-full text-xs text-muted file:me-3 file:rounded-full file:border-0 file:bg-indigo-ink file:px-4 file:py-2 file:text-xs file:font-semibold file:text-alabaster hover:file:bg-terracotta"
                   />
+                  <p className="mt-1.5 text-[11px] text-muted">
+                    Max file size: 3 MB (JPG, PNG, WebP). Large photos are
+                    automatically compressed.
+                  </p>
+                  {fileProcessing && (
+                    <p className="mt-1.5 text-xs font-medium text-brass">
+                      Optimizing image for upload...
+                    </p>
+                  )}
+                  {fileCompressed && (
+                    <p className="mt-1.5 text-xs font-medium text-emerald-700">
+                      Photo automatically compressed to fit under 3 MB.
+                    </p>
+                  )}
                   {formFile && !formImagePreview && (
                     <p className="mt-2 text-xs font-medium text-indigo-ink">
                       Attached document: {formFile.name}
@@ -861,7 +889,7 @@ function ArchiveContent() {
                   </button>
                   <button
                     type="submit"
-                    disabled={isSubmitting}
+                    disabled={isSubmitting || fileProcessing}
                     className="inline-flex items-center gap-2 rounded-full bg-brass px-6 py-2.5 text-sm font-semibold text-alabaster transition hover:bg-brass-bright disabled:opacity-60"
                   >
                     <Upload className="h-4 w-4" />

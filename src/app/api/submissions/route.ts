@@ -3,6 +3,7 @@ import { getAdminSession } from "@/lib/adminAuth";
 import {
   ArchiveSubmissionPayload,
   createSubmission,
+  getStorageMode,
   listSubmissions,
   NotableSubmissionPayload,
   SubmissionStatus,
@@ -11,6 +12,17 @@ import {
 
 const VALID_STATUSES: SubmissionStatus[] = ["pending", "approved", "denied"];
 const VALID_TYPES: SubmissionType[] = ["archive", "notable"];
+// ~3.5 MB binary image encoded in base64 is ~4.7M chars
+const MAX_IMAGE_DATA_URL_CHARS = 4_800_000;
+
+function sanitizeErrorDetails(err: unknown): string {
+  const raw = err instanceof Error ? err.message : String(err);
+  // Never leak keys or JWTs in API responses
+  return raw
+    .replace(/sb_secret_[A-Za-z0-9_-]+/g, "[redacted]")
+    .replace(/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g, "[redacted]")
+    .slice(0, 300);
+}
 
 export async function GET(request: NextRequest) {
   try {
@@ -54,7 +66,11 @@ export async function GET(request: NextRequest) {
   } catch (err) {
     console.error("GET /api/submissions error:", err);
     return NextResponse.json(
-      { error: "Failed to load submissions." },
+      {
+        error: "Failed to load submissions.",
+        details: sanitizeErrorDetails(err),
+        storageMode: getStorageMode(),
+      },
       { status: 500 }
     );
   }
@@ -82,9 +98,9 @@ export async function POST(request: NextRequest) {
           { status: 400 }
         );
       }
-      if (p.imageDataUrl && p.imageDataUrl.length > 6_500_000) {
+      if (p.imageDataUrl && p.imageDataUrl.length > MAX_IMAGE_DATA_URL_CHARS) {
         return NextResponse.json(
-          { error: "Uploaded image exceeds the 5 MB size limit." },
+          { error: "Image is too large. Please upload a photo under 3 MB." },
           { status: 413 }
         );
       }
@@ -142,7 +158,11 @@ export async function POST(request: NextRequest) {
   } catch (err) {
     console.error("POST /api/submissions error:", err);
     return NextResponse.json(
-      { error: "Failed to save submission." },
+      {
+        error: "Failed to save submission.",
+        details: sanitizeErrorDetails(err),
+        storageMode: getStorageMode(),
+      },
       { status: 500 }
     );
   }
